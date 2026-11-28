@@ -518,6 +518,36 @@
   #app-root .shortcut-editor{display:none;margin-top:14px;padding:14px;border:1px solid #453d49;border-radius:12px;background:#211d25;color:#fff;}
   #app-root .shortcut-editor.open{display:block}.shortcut-options{display:flex;gap:8px;flex-wrap:wrap}.shortcut-options label{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #514857;border-radius:9px;font-size:12px;cursor:pointer;}
   #app-root .mobile-primary-action{display:none;}
+  #app-root[data-current-view="manutencoes"]{--module-accent:#0e8a96;--module-accent-2:#22c3b6;}
+  .maintenance-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .maintenance-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start;}
+  .maintenance-sticky{position:sticky;top:88px;}
+  .maintenance-step{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:12px;overflow:hidden;}
+  .maintenance-step>summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-weight:800;list-style:none;background:var(--panel-2);}
+  .maintenance-step>summary::-webkit-details-marker{display:none;}
+  .maintenance-step>summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--muted);}
+  .maintenance-step[open]>summary::after{content:'−';}
+  .maintenance-step-body{padding:16px;}
+  .maintenance-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .maintenance-check{display:grid;grid-template-columns:minmax(125px,1fr) 145px;gap:8px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);}
+  .maintenance-check label{font-size:12px;font-weight:700;}
+  .maintenance-check select{min-width:0;}
+  .maintenance-flags{display:flex;flex-wrap:wrap;gap:8px;}
+  .maintenance-flag{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);font-size:12px;font-weight:700;cursor:pointer;}
+  .maintenance-flag:has(input:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 13%,var(--panel));color:var(--teal);}
+  .maintenance-flag input{width:16px;height:16px;accent-color:var(--teal);}
+  .maintenance-record{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:13px;padding:13px;margin-top:10px;background:var(--panel);}
+  .maintenance-record-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
+  .maintenance-status{display:inline-flex;padding:5px 8px;border-radius:999px;background:color-mix(in srgb,var(--teal) 14%,var(--panel));color:var(--teal);font-size:11px;font-weight:800;}
+  .maintenance-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px;margin-top:10px;}
+  .maintenance-photo{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel-2);aspect-ratio:4/3;}
+  .maintenance-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .maintenance-photo button{position:absolute;right:5px;top:5px;border:0;border-radius:999px;width:25px;height:25px;background:#111c;color:#fff;cursor:pointer;}
+  .maintenance-pdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .maintenance-service-row{display:grid;grid-template-columns:2fr 120px 90px 120px auto;gap:8px;align-items:end;margin-bottom:8px;}
+  .maintenance-event{padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;}
+  @media(max-width:1000px){.maintenance-layout{grid-template-columns:1fr}.maintenance-sticky{position:static}.maintenance-check-grid{grid-template-columns:1fr}}
+  @media(max-width:620px){.maintenance-check{grid-template-columns:1fr}.maintenance-pdf-grid{grid-template-columns:1fr}.maintenance-service-row{grid-template-columns:1fr 1fr}.maintenance-service-row .wide{grid-column:1/-1}}
   @media(max-width:760px){
     #app-root .save-state{display:none;position:fixed;right:12px;top:10px;z-index:68;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 5px 18px rgba(0,0,0,.1)}
     #app-root .save-state.saving,#app-root .save-state.saved,#app-root .save-state.error{display:inline-flex;}
@@ -560,6 +590,7 @@
         <div class="nav-group-label">Operação</div>
         <button data-view="calculadora" class="mobile-secondary" title="Operação · Calculadora"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg></span><span class="nav-label">Calculadora</span></button>
         <button data-view="pedidos" title="Operação · Fila de pedidos"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v14H4zM10.5 5h4v9h-4zM16 5h4v11h-4z"/></svg></span><span class="nav-label">Produção</span></button>
+        <button data-view="manutencoes" class="mobile-secondary" title="Operação · Manutenção de equipamentos"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4-2-2 4 3 3 4-2-2 4-4 2-8.5 8.5-3-3 8.5-8.5z"/><path d="m4 4 5 5M3 7l4-4"/></svg></span><span class="nav-label">Manutenções</span></button>
         <div class="nav-group-label">Gestão</div>
         <button data-view="recebimentos" title="Gestão · Financeiro"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.7-1.7-1-3-1-1.7 0-3 .8-3 2s1 1.8 3 2.3 3 1.1 3 2.5-1.3 2.2-3 2.2c-1.3 0-2.5-.4-3.3-1.2M12 5.5v13"/></svg></span><span class="nav-label">Financeiro</span></button>
         <button data-view="partner-activity" class="mobile-secondary" title="Gestão · Acessos dos parceiros"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-4 2.3-6 5.5-6s5 2 5.5 6M17 8v5l3 2"/></svg></span><span class="nav-label">Acessos</span></button>
@@ -577,6 +608,7 @@
       <div class="mobile-more-head"><div><strong id="mobile-more-title">Outros módulos</strong><div class="brand-sub">Acesso rápido</div></div><button type="button" class="mobile-more-close" id="mobile-more-close" aria-label="Fechar outros módulos">×</button></div>
       <div class="mobile-more-grid">
         <button type="button" class="mobile-module-btn" data-mobile-view="calculadora"><span class="nav-icon"></span><span>Calculadora</span></button>
+        <button type="button" class="mobile-module-btn" data-mobile-view="manutencoes"><span class="nav-icon"></span><span>Manutenções</span></button>
         <button type="button" class="mobile-module-btn" data-mobile-view="orcamentos"><span class="nav-icon"></span><span>Orçamentos</span></button>
         <button type="button" class="mobile-module-btn" data-mobile-view="catalogo-admin"><span class="nav-icon"></span><span>Produtos e parceiros</span></button>
         <button type="button" class="mobile-module-btn" data-mobile-view="partner-activity"><span class="nav-icon"></span><span>Acessos dos parceiros</span></button>
@@ -595,6 +627,7 @@
             <button class="btn" type="button" data-go-view="solicitacoes">Nova tarefa</button>
             <button class="btn secondary" type="button" data-go-view="calculadora">Novo cálculo</button>
             <button class="btn secondary" type="button" data-go-view="orcamentos">Novo orçamento</button>
+            <button class="btn secondary" type="button" data-go-view="manutencoes">Nova manutenção</button>
             <button class="btn secondary" type="button" data-go-view="recebimentos">Novo lançamento</button>
             <button class="btn secondary" type="button" data-go-view="catalogo-admin">Gerenciar produtos e parceiros</button>
             <button class="btn secondary" type="button" id="customize-shortcuts-btn">⚙ Personalizar</button>
@@ -650,6 +683,24 @@
             <div class="field"><label>Acréscimo sobre o custo — markup (ex.: 1 = 100%)</label><input id="calc-margin" type="number" min="0" step="0.1" value="1"><small class="hint">A margem real será mostrada no resumo.</small></div>
             <div class="field"><label>Tributo/taxa sobre a venda (%, opcional)</label><input id="calc-tax" type="number" min="0" max="99" step="0.1" value="0"><small class="hint">O preço é ajustado para cobrir este percentual.</small></div>
             <div class="field"><label>Margem de segurança (%)</label><input id="calc-safety" type="number" min="0" step="0.5" value="5"></div>
+          </div>
+
+          <div class="section-card" style="margin-top:14px;">
+            <div class="section-title"><span class="step">↗</span> Montagem do produto</div>
+            <div class="row" style="margin:0;align-items:end;">
+              <div class="field" style="min-width:240px;">
+                <label style="display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer;">
+                  <input id="calc-assembly-enabled" type="checkbox" style="width:20px;height:20px;accent-color:var(--violet);">
+                  <span>Este produto precisa de montagem</span>
+                </label>
+                <small class="hint">Ative somente quando houver trabalho de montagem após a produção.</small>
+              </div>
+              <div class="field">
+                <label for="calc-assembly-pct">Adicional de montagem (%)</label>
+                <input id="calc-assembly-pct" type="number" min="1" max="20" step="1" value="10" disabled>
+                <small class="hint">Escolha um percentual entre 1% e 20%.</small>
+              </div>
+            </div>
           </div>
 
           <div class="summary-box" id="calc-summary" style="margin-top:16px;"></div>
@@ -850,6 +901,72 @@
             <thead><tr><th>Cliente</th><th>Descrição</th><th>Finalidade</th><th>Venda / custo</th><th>Incluído em</th><th>Entrega prevista</th><th>Status</th><th>Histórico e ações</th></tr></thead>
             <tbody id="ped-list-tbody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- ============ MANUTENÇÃO DE EQUIPAMENTOS ============ -->
+      <div class="view" data-view="manutencoes" style="display:none;">
+        <div class="panel quote-hero"><div class="quote-hero-inner"><div><div class="quote-eyebrow">Assistência técnica</div><h2>Manutenção de equipamentos</h2><p class="hint">Registre como a máquina chegou, acompanhe diagnóstico e reparo e gere documentos profissionais para o cliente.</p></div><div style="font-size:40px;">🛠️</div></div></div>
+        <div class="maintenance-toolbar panel">
+          <div><h3 style="margin:0 0 4px;">Fichas de manutenção</h3><p class="hint" style="margin:0;">Pesquise uma ficha existente ou inicie um novo atendimento.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="maint-search" type="search" placeholder="Cliente, ficha, marca ou modelo"><select id="maint-filter-status"><option value="">Todas as situações</option><option>Aguardando análise</option><option>Em diagnóstico</option><option>Aguardando orçamento</option><option>Aguardando autorização</option><option>Aguardando peça</option><option>Em manutenção</option><option>Em testes</option><option>Pronto para retirada</option><option>Entregue</option><option>Não reparado</option><option>Arquivado</option></select><button class="btn" id="maint-new-btn" type="button">+ Nova ficha</button></div>
+        </div>
+        <div id="maint-list" class="panel"></div>
+
+        <div id="maint-editor" style="display:none;">
+          <div class="maintenance-layout">
+            <div>
+              <details class="maintenance-step" open><summary><span class="step">1</span> Identificação e recebimento</summary><div class="maintenance-step-body">
+                <div class="row"><div class="field"><label>Número da ficha</label><input id="maint-code" readonly placeholder="Gerado ao salvar"></div><div class="field"><label>Data e horário do recebimento *</label><input id="maint-received-at" type="datetime-local"></div><div class="field"><label>Responsável pelo recebimento</label><input id="maint-received-by" placeholder="Nome do responsável"></div></div>
+                <div class="row"><div class="field"><label>Cliente *</label><input id="maint-client" list="maint-client-list" placeholder="Nome do cliente"><datalist id="maint-client-list"></datalist></div><div class="field"><label>Telefone / WhatsApp</label><input id="maint-phone" type="tel" inputmode="numeric" maxlength="15" placeholder="(34) 99999-9999"></div><div class="field"><label>E-mail</label><input id="maint-email" type="email" placeholder="cliente@email.com"></div></div>
+                <div class="row"><div class="field"><label>Marca *</label><select id="maint-brand"><option value="">Selecione</option><option>Bambu Lab</option><option>Creality</option><option>Anycubic</option><option>Elegoo</option><option>Flashforge</option><option>Prusa</option><option>Sovol</option><option>Artillery</option><option>Outra</option></select></div><div class="field"><label>Modelo *</label><input id="maint-model" placeholder="Ex.: A1 Mini, K2 Plus, Ender 3 V3"></div><div class="field"><label>Tipo de equipamento</label><select id="maint-type"><option>Impressora 3D FDM</option><option>Impressora 3D de resina</option><option>Impressora CoreXY</option><option>Impressora cartesiana</option><option>Impressora Delta</option><option>Scanner 3D</option><option>Máquina de gravação/corte a laser</option><option>Outro equipamento</option></select></div><div class="field"><label>Número de série</label><input id="maint-serial" placeholder="Opcional"></div></div>
+                <div class="row"><div class="field"><label>Situação atual</label><select id="maint-status"><option>Aguardando análise</option><option>Em diagnóstico</option><option>Aguardando orçamento</option><option>Aguardando autorização</option><option>Aguardando peça</option><option>Em manutenção</option><option>Em testes</option><option>Pronto para retirada</option><option>Entregue</option><option>Não reparado</option><option>Arquivado</option></select></div><div class="field"><label>Previsão inicial de análise</label><input id="maint-analysis-date" type="date"></div><div class="field"><label>Senha/PIN informado</label><input id="maint-pin" placeholder="Somente quando necessário"></div></div>
+              </div></details>
+
+              <details class="maintenance-step" open><summary><span class="step">2</span> Relato do cliente</summary><div class="maintenance-step-body">
+                <div class="field"><label>Defeito ou serviço solicitado *</label><textarea id="maint-complaint" rows="4" placeholder="Descreva com as palavras do cliente e informe quando o problema começou."></textarea></div>
+                <div class="maintenance-flags" id="maint-issue-flags"></div>
+                <div class="row" style="margin-top:12px;"><div class="field"><label>Comportamento do defeito</label><select id="maint-failure-frequency"><option>Não informado</option><option>Constante</option><option>Intermitente</option><option>Ocorre apenas em determinadas impressões</option></select></div><div class="field"><label>Reparo anterior</label><select id="maint-prior-repair"><option>Não informado</option><option>Não</option><option>Sim</option></select></div><div class="field"><label>Queda, impacto ou transporte recente</label><select id="maint-impact"><option>Não informado</option><option>Não</option><option>Sim</option></select></div></div>
+                <div class="field"><label>Modificações, última manutenção e outras informações</label><textarea id="maint-client-notes" rows="3"></textarea></div>
+              </div></details>
+
+              <details class="maintenance-step"><summary><span class="step">3</span> Itens e acessórios recebidos</summary><div class="maintenance-step-body"><p class="hint">Marque Sim, Não ou Não se aplica. Use as observações para condições específicas.</p><div id="maint-accessories" class="maintenance-check-grid"></div><div class="field" style="margin-top:12px;"><label>Outros itens e observações</label><textarea id="maint-accessory-notes" rows="3"></textarea></div></div></details>
+
+              <details class="maintenance-step"><summary><span class="step">4</span> Estado visual e mídias</summary><div class="maintenance-step-body">
+                <div class="maintenance-flags" id="maint-visual-flags"></div>
+                <div class="field" style="margin-top:12px;"><label>Descrição de como o equipamento chegou</label><textarea id="maint-entry-condition" rows="4" placeholder="Resumo objetivo para constar no documento enviado ao cliente."></textarea></div>
+                <div class="row"><div class="field"><label>Fotos de entrada e acompanhamento</label><input id="maint-photos-input" type="file" accept="image/jpeg,image/png,image/webp" multiple><small class="hint">Até 6 imagens; serão reduzidas automaticamente.</small></div><div class="field"><label>Links de vídeos</label><textarea id="maint-video-links" rows="2" placeholder="Um link por linha"></textarea></div></div>
+                <div id="maint-photo-grid" class="maintenance-photo-grid"></div>
+              </div></details>
+
+              <details class="maintenance-step"><summary><span class="step">5</span> Checklist técnico inicial</summary><div class="maintenance-step-body"><h3>Parte elétrica</h3><div id="maint-check-electrical" class="maintenance-check-grid"></div><h3 style="margin-top:18px;">Parte mecânica</h3><div id="maint-check-mechanical" class="maintenance-check-grid"></div><h3 style="margin-top:18px;">Extrusão</h3><div id="maint-check-extrusion" class="maintenance-check-grid"></div><h3 style="margin-top:18px;">Software e comunicação</h3><div id="maint-check-software" class="maintenance-check-grid"></div><div class="field" style="margin-top:12px;"><label>Observações da inspeção técnica</label><textarea id="maint-technical-notes" rows="4"></textarea></div></div></details>
+
+              <details class="maintenance-step"><summary><span class="step">6</span> Diagnóstico e autorização</summary><div class="maintenance-step-body">
+                <div class="field"><label>Defeito confirmado / diagnóstico</label><textarea id="maint-diagnosis" rows="4"></textarea></div><div class="field"><label>Causa provável e componentes afetados</label><textarea id="maint-cause" rows="3"></textarea></div>
+                <div class="row"><div class="field"><label>Serviço obrigatório</label><textarea id="maint-required-service" rows="3"></textarea></div><div class="field"><label>Serviços opcionais / recomendações</label><textarea id="maint-optional-service" rows="3"></textarea></div></div>
+                <div class="row"><div class="field"><label>Condição geral</label><select id="maint-general-condition"><option>Não avaliada</option><option>Boa</option><option>Regular</option><option>Ruim</option><option>Crítica</option></select></div><div class="field"><label>Orçamento estimado (R$)</label><input id="maint-estimate" type="number" min="0" step="0.01"></div><div class="field"><label>Prazo estimado</label><input id="maint-estimated-time" placeholder="Ex.: 5 dias úteis"></div><div class="field"><label>Autorização do cliente</label><select id="maint-authorization"><option>Pendente</option><option>Autorizado</option><option>Autorizado parcialmente</option><option>Não autorizado</option></select></div></div>
+                <div class="field"><label>Observações da autorização</label><textarea id="maint-authorization-notes" rows="2"></textarea></div>
+              </div></details>
+
+              <details class="maintenance-step"><summary><span class="step">7</span> Serviços e peças</summary><div class="maintenance-step-body"><div id="maint-service-rows"></div><button class="btn secondary small" id="maint-add-service" type="button">+ Adicionar peça ou serviço</button><div class="summary-box" id="maint-service-summary" style="margin-top:12px;"></div></div></details>
+
+              <details class="maintenance-step"><summary><span class="step">8</span> Testes após manutenção</summary><div class="maintenance-step-body"><div id="maint-tests" class="maintenance-check-grid"></div><div class="row" style="margin-top:12px;"><div class="field"><label>Resultado geral</label><select id="maint-test-result"><option>Não testado</option><option>Aprovado</option><option>Aprovado com ressalvas</option><option>Reprovado</option></select></div><div class="field"><label>Peça/arquivo utilizado no teste</label><input id="maint-test-object" placeholder="Ex.: Benchy, cubo de calibração"></div></div><div class="field"><label>Resultado e observações dos testes</label><textarea id="maint-test-notes" rows="4"></textarea></div></div></details>
+
+              <details class="maintenance-step"><summary><span class="step">9</span> Entrega e encerramento</summary><div class="maintenance-step-body">
+                <div class="row"><div class="field"><label>Data e horário da entrega</label><input id="maint-delivered-at" type="datetime-local"></div><div class="field"><label>Retirado por</label><input id="maint-received-back-by"></div><div class="field"><label>Documento/telefone</label><input id="maint-receiver-doc"></div></div>
+                <div class="row"><div class="field"><label>Valor final (R$)</label><input id="maint-final-value" type="number" min="0" step="0.01"></div><div class="field"><label>Forma de pagamento</label><select id="maint-payment"><option>Não informado</option><option>PIX</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Transferência</option><option>Outro</option></select></div><div class="field"><label>Garantia do serviço</label><input id="maint-warranty" placeholder="Ex.: 30 dias para o serviço executado"></div></div>
+                <div class="field"><label>Serviço executado e resumo final para o cliente</label><textarea id="maint-final-summary" rows="5" placeholder="Informe o que foi realizado, peças substituídas, resultado e orientações."></textarea></div><div class="field"><label>Orientações de uso e ressalvas</label><textarea id="maint-delivery-notes" rows="3"></textarea></div>
+              </div></details>
+
+              <div id="maint-message" role="status" aria-live="polite"></div>
+              <div style="display:flex;gap:9px;flex-wrap:wrap;"><button class="btn" id="maint-save-btn" type="button">Salvar ficha</button><button class="btn secondary" id="maint-cancel-btn" type="button">Fechar ficha</button></div>
+            </div>
+
+            <aside class="maintenance-sticky">
+              <div class="panel"><div class="quote-eyebrow">Documentos</div><h3>Gerar PDF</h3><p class="hint">Gere uma folha específica, os resumos para o cliente ou o dossiê completo.</p><select id="maint-pdf-type" style="width:100%;margin-bottom:10px;"><option value="entry">Resumo de entrada</option><option value="final">Resumo final</option><option value="identification">1. Identificação</option><option value="complaint">2. Relato do cliente</option><option value="accessories">3. Itens recebidos</option><option value="visual">4. Estado visual</option><option value="technical">5. Checklist técnico</option><option value="diagnosis">6. Diagnóstico</option><option value="services">7. Serviços e peças</option><option value="tests">8. Testes</option><option value="delivery">9. Entrega</option><option value="complete">Todas as folhas</option></select><div class="maintenance-pdf-grid"><button class="btn secondary small" id="maint-pdf-preview" type="button">Gerar PDF</button><button class="btn secondary small" id="maint-pdf-entry" type="button">Entrada rápida</button><button class="btn secondary small" id="maint-pdf-final" type="button">Resumo final</button><button class="btn secondary small" id="maint-pdf-complete" type="button">Dossiê completo</button></div></div>
+              <div class="panel"><h3>Histórico da ficha</h3><div id="maint-events"><p class="hint">O histórico começará após o primeiro salvamento.</p></div></div>
+            </aside>
+          </div>
         </div>
       </div>
 
@@ -1206,6 +1323,7 @@
   let RECEBIMENTOS = [];
   let CLIENTES = [];
   let CALCULOS = [];
+  let MANUTENCOES = [];
   let editingCalcId = null;
   let savedCalcRates = null;
   let calcHistoryBusy = false;
@@ -1226,6 +1344,7 @@
     PRODUCTS = await getJSON('products', []);
     RECEBIMENTOS = await getJSON('empresa_recebimentos', []);
     CLIENTES = await getJSON('empresa_clientes', []);
+    MANUTENCOES = await getJSON('manutencoes_equipamentos', []);
     EMPRESA = {...EMPRESA,...(await getJSON('empresa_config', EMPRESA)||{})};
     const savedPublicCalc = await getJSON('public_calculator_config', PUBLIC_CALC_DEFAULT);
     PUBLIC_CALC_CONFIG = {...PUBLIC_CALC_DEFAULT,...(savedPublicCalc||{}),channels:{...PUBLIC_CALC_DEFAULT.channels,...(savedPublicCalc?.channels||{})}};
@@ -1281,6 +1400,9 @@
     renderOrcamentos();
     renderPedidos();
     renderRecebimentos();
+    renderMaintenanceControls();
+    resetMaintenanceForm();
+    renderMaintenanceList();
     updateCalcSummary();
     await refreshCalcHistory();
     resetRequestForm();
@@ -1523,6 +1645,7 @@
     solicitacoes:{group:'Organização',title:'Tarefas',description:'Organize lembretes, prazos, pesquisas, retornos e atividades da empresa.'},
     orcamentos:{group:'Comercial',title:'Orçamentos',description:'Monte propostas, revise condições comerciais e gere o PDF para o cliente.'},
     pedidos:{group:'Operação',title:'Produção',description:'Acompanhe cada pedido desde a fila até a conclusão e o pagamento.'},
+    manutencoes:{group:'Operação',title:'Manutenções',description:'Registre a entrada, o diagnóstico, o reparo, os testes e a entrega de cada equipamento.'},
     recebimentos:{group:'Gestão',title:'Financeiro',description:'Controle entradas, saídas, lucro apurado e desempenho dos clientes.'},
     'partner-activity':{group:'Gestão',title:'Acessos dos parceiros',description:'Consulte sessões, tempo ativo e áreas mais utilizadas no portal.'},
     'catalogo-admin':{group:'Gestão',title:'Produtos e parceiros',description:'Gerencie o catálogo e os dados usados pelo portal de parceiros.'},
@@ -1538,7 +1661,7 @@
     const icon=root.querySelector(`nav button[data-view="${view}"] .nav-icon`);
     document.getElementById('view-context-icon').innerHTML=icon?.innerHTML||'';
     const mode=document.getElementById('view-mode-chip');
-    if(mode)mode.textContent=view==='inicio'?'Resumo':['calculadora'].includes(view)?'Cálculo':['partner-activity','catalogo-admin'].includes(view)?'Consulta':'Cadastro';
+    if(mode)mode.textContent=view==='inicio'?'Resumo':['calculadora'].includes(view)?'Cálculo':['partner-activity','catalogo-admin'].includes(view)?'Consulta':view==='manutencoes'?'Ficha técnica':'Cadastro';
     bar.style.display='flex';
   }
   const mobileMorePanel=document.getElementById('mobile-more-panel'),mobileMoreBackdrop=document.getElementById('mobile-more-backdrop'),mobileMoreButton=root.querySelector('[data-mobile-more]');
@@ -1554,7 +1677,7 @@
     root.dataset.currentView=view;
     root.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
     root.querySelectorAll('.view').forEach(v=>v.style.display='none');target.style.display='block';
-    updateViewContext(view);if(view==='recebimentos')renderRecebimentos();if(view==='solicitacoes')renderRequests();if(view==='inicio')renderDashboard();if(view==='catalogo-admin')loadCatalogAdmin();if(view==='partner-activity')loadPartnerActivity();
+    updateViewContext(view);if(view==='recebimentos')renderRecebimentos();if(view==='solicitacoes')renderRequests();if(view==='inicio')renderDashboard();if(view==='catalogo-admin')loadCatalogAdmin();if(view==='partner-activity')loadPartnerActivity();if(view==='manutencoes')renderMaintenanceList();
     setMobileMore(false);window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{updateMobilePrimaryAction();enhanceLongPanels();},80);
   }
   const SIDEBAR_STATE_KEY='hl_sidebar_collapsed';
@@ -1584,7 +1707,7 @@
   const SHORTCUT_KEY='hl_dashboard_shortcuts';
   const shortcutDefinitions=[
     ['solicitacoes','Nova tarefa'],['calculadora','Novo cálculo'],['orcamentos','Novo orçamento'],
-    ['pedidos','Produção'],['recebimentos','Novo lançamento'],['catalogo-admin','Produtos e parceiros']
+    ['pedidos','Produção'],['manutencoes','Nova manutenção'],['recebimentos','Novo lançamento'],['catalogo-admin','Produtos e parceiros']
   ];
   function readShortcutPreference(){
     try{const saved=JSON.parse(localStorage.getItem(SHORTCUT_KEY)||'null');if(Array.isArray(saved)&&saved.length)return saved.filter(v=>shortcutDefinitions.some(([id])=>id===v)).slice(0,5);}catch(e){}
@@ -1606,7 +1729,7 @@
 
   function updateMobilePrimaryAction(){
     const dock=document.getElementById('mobile-primary-action'),view=root.dataset.currentView;if(!dock)return;
-    const preferred={calculadora:['calc-save-btn','Salvar cálculo'],solicitacoes:['sol-save','Salvar tarefa'],orcamentos:['orc-save-btn','Salvar orçamento'],pedidos:['ped-add-btn','Adicionar à fila'],recebimentos:['rec-add-btn','Registrar lançamento']}[view];
+    const preferred={calculadora:['calc-save-btn','Salvar cálculo'],solicitacoes:['sol-save','Salvar tarefa'],orcamentos:['orc-save-btn','Salvar orçamento'],pedidos:['ped-add-btn','Adicionar à fila'],manutencoes:['maint-save-btn','Salvar ficha'],recebimentos:['rec-add-btn','Registrar lançamento']}[view];
     const source=preferred&&document.getElementById(preferred[0]);
     const show=window.matchMedia('(max-width:700px)').matches&&source&&source.offsetParent!==null;
     dock.classList.toggle('show',Boolean(show));dock.textContent=preferred?.[1]||'';dock.onclick=show?()=>source.click():null;
@@ -1631,12 +1754,12 @@
   }
 
   function renderDashboard(){
-    const today=todayISO(),openRequests=SOLICITACOES.filter(s=>!s.archivedAt&&!['Concluída','Cancelada','Cancelado','Aceito / produção'].includes(requestStatus(s))),overdue=PEDIDOS.filter(isPedidoAtrasado),inProduction=PEDIDOS.filter(p=>p.status==='Em produção'&&!p.archivedAt),pendingMoney=RECEBIMENTOS.filter(r=>r.status==='Pendente'),month=monthKey(today),monthNet=RECEBIMENTOS.filter(r=>monthKey(r.date)===month&&transactionType(r)==='Entrada'&&r.status==='Recebido').reduce((s,r)=>s+receiptNet(r),0);
+    const today=todayISO(),openRequests=SOLICITACOES.filter(s=>!s.archivedAt&&!['Concluída','Cancelada','Cancelado','Aceito / produção'].includes(requestStatus(s))),overdue=PEDIDOS.filter(isPedidoAtrasado),inProduction=PEDIDOS.filter(p=>p.status==='Em produção'&&!p.archivedAt),activeMaintenance=MANUTENCOES.filter(r=>!['Entregue','Arquivado','Não reparado'].includes(r.status)),pendingMoney=RECEBIMENTOS.filter(r=>r.status==='Pendente'),month=monthKey(today),monthNet=RECEBIMENTOS.filter(r=>monthKey(r.date)===month&&transactionType(r)==='Entrada'&&r.status==='Recebido').reduce((s,r)=>s+receiptNet(r),0);
     const hour=new Date().getHours(),greeting=hour<12?'Bom dia':hour<18?'Boa tarde':'Boa noite';document.getElementById('dashboard-greeting').textContent=`${greeting}. O que precisa de atenção hoje?`;
     document.getElementById('dashboard-kpis').innerHTML=`<button class="today-card" data-dash-view="solicitacoes" style="--card-color:var(--coral);text-align:left;color:inherit;cursor:pointer"><span>Tarefas em aberto</span><strong>${openRequests.length}</strong></button><button class="today-card" data-dash-view="pedidos" style="--card-color:var(--violet);text-align:left;color:inherit;cursor:pointer"><span>Em produção</span><strong>${inProduction.length}</strong></button><button class="today-card" data-dash-view="pedidos" style="--card-color:var(--red);text-align:left;color:inherit;cursor:pointer"><span>Pedidos atrasados</span><strong>${overdue.length}</strong></button><button class="today-card" data-dash-view="recebimentos" style="--card-color:var(--green);text-align:left;color:inherit;cursor:pointer"><span>Entrou líquido no mês</span><strong>${fmtMoney(monthNet)}</strong></button>`;
-    const attention=[...overdue.map(p=>({view:'pedidos',title:`Pedido atrasado · ${p.id}`,meta:`${p.client||p.desc} · entrega ${fmtDate(p.deliveryDate)}`})),...openRequests.sort((a,b)=>(a.followup||'9999').localeCompare(b.followup||'9999')).slice(0,4).map(s=>({view:'solicitacoes',title:`Tarefa · ${s.title||s.code||s.id}`,meta:`${s.followup?fmtDate(s.followup):'Sem prazo'}${s.client?' · '+s.client:''}`})),...pendingMoney.slice(0,4).map(r=>({view:'recebimentos',title:`Financeiro pendente · ${r.id}`,meta:`${r.client||r.description||'Lançamento'} · ${fmtMoney(r.value)}`}))].slice(0,8);
+    const attention=[...overdue.map(p=>({view:'pedidos',title:`Pedido atrasado · ${p.id}`,meta:`${p.client||p.desc} · entrega ${fmtDate(p.deliveryDate)}`})),...activeMaintenance.slice(0,3).map(r=>({view:'manutencoes',title:`Manutenção · ${r.id}`,meta:`${r.client||'Cliente'} · ${r.brand||''} ${r.model||''} · ${r.status||''}`})),...openRequests.sort((a,b)=>(a.followup||'9999').localeCompare(b.followup||'9999')).slice(0,4).map(s=>({view:'solicitacoes',title:`Tarefa · ${s.title||s.code||s.id}`,meta:`${s.followup?fmtDate(s.followup):'Sem prazo'}${s.client?' · '+s.client:''}`})),...pendingMoney.slice(0,4).map(r=>({view:'recebimentos',title:`Financeiro pendente · ${r.id}`,meta:`${r.client||r.description||'Lançamento'} · ${fmtMoney(r.value)}`}))].slice(0,8);
     document.getElementById('dashboard-attention').innerHTML=attention.length?attention.map(x=>`<button class="today-item" data-dash-view="${x.view}" style="width:100%;color:inherit;text-align:left;cursor:pointer"><span><strong>${escapeHtml(x.title)}</strong><small>${escapeHtml(x.meta)}</small></span><span aria-hidden="true">→</span></button>`).join(''):'<div class="empty">Nenhuma pendência importante agora.</div>';
-    const recent=[...SOLICITACOES.map(t=>({date:(t.updatedAt||t.createdAt||t.date||'').slice(0,10),view:'solicitacoes',title:t.title||'Tarefa',meta:`${t.code||'Tarefa'} · ${requestStatus(t)}`})),...PEDIDOS.map(p=>({date:p.date||'',view:'pedidos',title:p.desc,meta:`${p.id} · ${p.status}`})),...ORCAMENTOS.map(o=>({date:o.date||'',view:'orcamentos',title:o.clientName||o.client||'Orçamento',meta:`${o.id} · ${fmtMoney(o.total||0)}`})),...CALCULOS.map(c=>({date:(c.updatedAt||c.createdAt||'').slice(0,10),view:'calculadora',title:c.inputs?.['calc-product-name']||'Cálculo',meta:`${c.id} · ${fmtMoney(c.result?.valorFinal||c.valorFinal||0)}`}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+    const recent=[...SOLICITACOES.map(t=>({date:(t.updatedAt||t.createdAt||t.date||'').slice(0,10),view:'solicitacoes',title:t.title||'Tarefa',meta:`${t.code||'Tarefa'} · ${requestStatus(t)}`})),...PEDIDOS.map(p=>({date:p.date||'',view:'pedidos',title:p.desc,meta:`${p.id} · ${p.status}`})),...MANUTENCOES.map(r=>({date:(r.updatedAt||r.createdAt||'').slice(0,10),view:'manutencoes',title:`${r.brand||''} ${r.model||''}`.trim()||'Manutenção',meta:`${r.id} · ${r.status||''}`})),...ORCAMENTOS.map(o=>({date:o.date||'',view:'orcamentos',title:o.clientName||o.client||'Orçamento',meta:`${o.id} · ${fmtMoney(o.total||0)}`})),...CALCULOS.map(c=>({date:(c.updatedAt||c.createdAt||'').slice(0,10),view:'calculadora',title:c.inputs?.['calc-product-name']||'Cálculo',meta:`${c.id} · ${fmtMoney(c.result?.valorFinal||c.valorFinal||0)}`}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
     document.getElementById('dashboard-recent').innerHTML=recent.length?recent.map(x=>`<button class="today-item" data-dash-view="${x.view}" style="width:100%;color:inherit;text-align:left;cursor:pointer"><span><strong>${escapeHtml(x.title)}</strong><small>${escapeHtml(x.meta)}${x.date?' · '+fmtDate(x.date):''}</small></span><span aria-hidden="true">→</span></button>`).join(''):'<div class="empty">Os registros recentes aparecerão aqui.</div>';
     root.querySelectorAll('[data-dash-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.dashView)));
   }
@@ -1646,6 +1769,7 @@
     ...SOLICITACOES.filter(x=>has(x.id,x.client,x.title,x.category,x.description,x.request,x.notes)).map(x=>({view:'solicitacoes',type:'Tarefa',title:x.title||x.client||x.id,meta:x.category||x.description||x.id})),
     ...ORCAMENTOS.filter(x=>has(x.id,x.clientName,x.client,x.items?.map(i=>i.desc||i.description).join(' '))).map(x=>({view:'orcamentos',type:'Orçamento',title:x.clientName||x.client||x.id,meta:x.id})),
     ...PEDIDOS.filter(x=>has(x.id,x.client,x.desc,x.status)).map(x=>({view:'pedidos',type:'Produção',title:x.client||x.desc,meta:`${x.id} · ${x.status}`})),
+    ...MANUTENCOES.filter(x=>has(x.id,x.client,x.brand,x.model,x.serial,x.complaint,x.status)).map(x=>({view:'manutencoes',type:'Manutenção',title:`${x.brand||''} ${x.model||''}`.trim()||x.id,meta:`${x.id} · ${x.client||'Cliente não informado'} · ${x.status||''}`})),
     ...RECEBIMENTOS.filter(x=>has(x.id,x.client,x.description,x.orderId)).map(x=>({view:'recebimentos',type:'Financeiro',title:x.client||x.description||x.id,meta:`${x.id} · ${fmtMoney(x.value)}`})),
     ...CALCULOS.filter(x=>has(x.id,x.inputs?.['calc-product-name'],x.inputs?.['calc-client'],x.inputs?.['calc-product-details'])).map(x=>({view:'calculadora',type:'Cálculo',title:x.inputs?.['calc-product-name']||x.id,meta:x.inputs?.['calc-client']||x.id})),
     ...PRODUCTS.filter(x=>has(x.code,x.name,x.categories?.join?.(' '),x.category)).map(x=>({view:'catalogo-admin',type:'Produto',title:x.name||x.code,meta:x.code||'Produto da vitrine'}))].slice(0,18)}
@@ -1653,7 +1777,7 @@
   document.addEventListener('click',e=>{if(!e.target.closest('.global-search'))globalResults.style.display='none';});
   globalSearch.addEventListener('keydown',e=>{if(e.key==='Escape'){globalSearch.value='';globalResults.style.display='none';globalSearch.blur();}});
 
-  const DRAFT_KEY='hl_portal_drafts_v16',draftPrefixes=['calc-','sol-','orc-','rec-'];
+  const DRAFT_KEY='hl_portal_drafts_v17',draftPrefixes=['calc-','sol-','orc-','rec-'];
   function draftFields(){return [...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(el=>draftPrefixes.some(p=>el.id.startsWith(p))&&!/search|filter|sort|list|date-from/.test(el.id));}
   function saveDrafts(){const data={};draftFields().forEach(el=>{if(el.type!=='file')data[el.id]=el.value});try{localStorage.setItem(DRAFT_KEY,JSON.stringify(data));}catch(e){}}
   function restoreDrafts(){try{const data=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');draftFields().forEach(el=>{if(Object.prototype.hasOwnProperty.call(data,el.id)&&data[el.id]!==''&&(!el.value||el.value==='0'))el.value=data[el.id]});updateCalcSummary();}catch(e){}}
@@ -1883,19 +2007,24 @@
     const margin = Math.max(0,parseFloat(document.getElementById('calc-margin').value)||0);
     const taxPct = Math.min(99,Math.max(0,parseFloat(document.getElementById('calc-tax').value)||0));
     const safetyPct = Math.max(0,parseFloat(document.getElementById('calc-safety').value)||0);
+    const assemblyEnabled = document.getElementById('calc-assembly-enabled').checked;
+    const assemblyPct = assemblyEnabled ? Math.min(20,Math.max(1,parseFloat(document.getElementById('calc-assembly-pct').value)||1)) : 0;
 
-    // O acréscimo e a segurança incidem apenas na produção; o frete é repassado sem lucro.
+    // O acréscimo, a segurança e a montagem incidem apenas na produção; o frete é repassado sem lucro.
     const custoProducao=equipCost+materialCost+extrasCost+fixedCost;
-    const subtotalAntesTributo=(custoProducao*(1+margin)*(1+safetyPct/100))+shippingCost;
+    const valorProducaoAntesTributo=custoProducao*(1+margin)*(1+safetyPct/100);
+    const assemblyValueBeforeTax=valorProducaoAntesTributo*(assemblyPct/100);
+    const subtotalAntesTributo=valorProducaoAntesTributo+assemblyValueBeforeTax+shippingCost;
     // Gross-up: garante que o tributo seja coberto pelo preço final.
     const valorFinal = subtotalAntesTributo/(1-taxPct/100);
+    const assemblyValue = assemblyValueBeforeTax/(1-taxPct/100);
     const tributoValor = valorFinal * (taxPct/100);
     const lucro = valorFinal - tributoValor - custosTotal;
     const margemReal = valorFinal>0?(lucro/valorFinal)*100:0;
     const custoPorPeca = custosTotal / qtyPieces;
     const precoPorPeca = valorFinal / qtyPieces;
 
-    return { equipCost, materialCost, shippingCost, extrasCost, fixedCost, custosTotal, custoPorPeca, valorFinal, tributoValor, lucro, margemReal, precoPorPeca, qtyPieces };
+    return { equipCost, materialCost, shippingCost, extrasCost, fixedCost, custosTotal, custoPorPeca, valorFinal, tributoValor, lucro, margemReal, precoPorPeca, qtyPieces, assemblyEnabled, assemblyPct, assemblyValue };
   }
 
   function updateCalcSummary(){
@@ -1908,6 +2037,7 @@
       <div class="summary-row"><span>Extras</span><span>${fmtMoney(r.extrasCost)}</span></div>
       <div class="summary-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px;"><span>Custos totais</span><span>${fmtMoney(r.custosTotal)}</span></div>
       <div class="summary-row" style="color:var(--teal);"><span>Custo por peça (${r.qtyPieces}x)</span><span><strong>${fmtMoney(r.custoPorPeca)}</strong></span></div>
+      ${r.assemblyEnabled?`<div class="summary-row" style="color:var(--violet);"><span>Adicional de montagem (${r.assemblyPct}%)</span><span><strong>+ ${fmtMoney(r.assemblyValue)}</strong></span></div>`:''}
       <div class="summary-row"><span>Tributo</span><span>${fmtMoney(r.tributoValor)}</span></div>
       <div class="summary-row profit"><span>Lucro estimado</span><span>${fmtMoney(r.lucro)}</span></div>
       <div class="summary-row"><span>Margem real sobre a venda</span><span>${r.margemReal.toFixed(1).replace('.',',')}%</span></div>
@@ -1915,10 +2045,18 @@
       <div class="summary-row big" style="color:var(--violet);"><span>Preço por peça</span><span>${fmtMoney(r.precoPorPeca)}</span></div>
     `;
   }
-  ['calc-equip','calc-equip-hours','calc-material','calc-material-qty','calc-shipping','calc-qty-pieces','calc-margin','calc-tax','calc-safety'].forEach(id=>{
+  ['calc-equip','calc-equip-hours','calc-material','calc-material-qty','calc-shipping','calc-qty-pieces','calc-margin','calc-tax','calc-safety','calc-assembly-pct'].forEach(id=>{
     document.getElementById(id).addEventListener('input', updateCalcSummary);
     document.getElementById(id).addEventListener('change', updateCalcSummary);
   });
+  function syncCalcAssembly(){
+    const enabled=document.getElementById('calc-assembly-enabled').checked;
+    const pct=document.getElementById('calc-assembly-pct');
+    pct.disabled=!enabled;
+    if(enabled && (!Number.isFinite(Number(pct.value)) || Number(pct.value)<1 || Number(pct.value)>20)) pct.value='10';
+    updateCalcSummary();
+  }
+  document.getElementById('calc-assembly-enabled').addEventListener('change',syncCalcAssembly);
 
   document.getElementById('calc-to-orcamento-btn').addEventListener('click', ()=>{
     const r = computeCalc();
@@ -1932,7 +2070,8 @@
     if(calcClient && quoteClient.value.trim() && quoteClient.value.trim() !== calcClient){
       if(!confirm('O orçamento aberto está em nome de outra pessoa. Adicionar o item e manter o cliente atual?')) return;
     }else if(calcClient){ quoteClient.value = calcClient; }
-    orcItemsCart.push({ desc: productName, details: productDetails || `Produção em 3D · Material: ${materialName}`, unit:'un.', qty: r.qtyPieces, unitValue: r.precoPorPeca, source:'calculadora', calculationId:editingCalcId||null });
+    const details=[productDetails || `Produção em 3D · Material: ${materialName}`,r.assemblyEnabled?`Inclui montagem (${r.assemblyPct}%)`:''].filter(Boolean).join(' · ');
+    orcItemsCart.push({ desc: productName, details, unit:'un.', qty: r.qtyPieces, unitValue: r.precoPorPeca, source:'calculadora', calculationId:editingCalcId||null });
     switchView('orcamentos');
     renderOrcItems();
   });
@@ -1996,7 +2135,9 @@
     const productName=record.inputs?.['calc-product-name']||'Produto calculado';
     const typedDetails=record.inputs?.['calc-product-details']||'';
     const materialName=record.rates?.material?.name||'';
-    return {desc:productName,details:typedDetails||[materialName?'Produção em 3D · Material: '+materialName:'','Cálculo salvo'].filter(Boolean).join(' · '),unit:'un.',qty,unitValue:Number.isFinite(unitValue)?unitValue:0,source:'calculadora_salva',calculationId:record.id,priceLabel:'Valor calculado'};
+    const baseDetails=typedDetails||[materialName?'Produção em 3D · Material: '+materialName:'','Cálculo salvo'].filter(Boolean).join(' · ');
+    const assemblyDetails=record.result?.assemblyEnabled?`Inclui montagem (${Number(record.result.assemblyPct)||0}%)`:'';
+    return {desc:productName,details:[baseDetails,assemblyDetails].filter(Boolean).join(' · '),unit:'un.',qty,unitValue:Number.isFinite(unitValue)?unitValue:0,source:'calculadora_salva',calculationId:record.id,priceLabel:'Valor calculado'};
   }
   function addSavedCalculationsToQuote(ids){
     const records=ids.map(id=>CALCULOS.find(r=>r.id===id)).filter(Boolean);
@@ -2035,6 +2176,9 @@
     const r=CALCULOS.find(x=>x.id===id); if(!r) return;
     editingCalcId=id; savedCalcRates=JSON.parse(JSON.stringify(r.rates));
     calcInputIds.forEach(key=>document.getElementById(key).value=r.inputs[key]??'');
+    document.getElementById('calc-assembly-enabled').checked=r.inputs?.['calc-assembly-enabled']==='1'||r.result?.assemblyEnabled===true;
+    document.getElementById('calc-assembly-pct').value=r.inputs?.['calc-assembly-pct']||r.result?.assemblyPct||10;
+    syncCalcAssembly();
     installCalcSavedOptions(); calcExtrasCart=JSON.parse(JSON.stringify(r.extras)); renderCalcExtras();
     document.getElementById('calc-save-btn').textContent='Salvar alterações';
     document.getElementById('calc-current-rates-btn').style.display='';
@@ -2046,6 +2190,8 @@
   document.getElementById('calc-save-btn').addEventListener('click',async()=>{
     if(calcHistoryBusy) return;
     const inputs=Object.fromEntries(calcInputIds.map(id=>[id,document.getElementById(id).value.trim()]));
+    inputs['calc-assembly-enabled']=document.getElementById('calc-assembly-enabled').checked?'1':'0';
+    inputs['calc-assembly-pct']=document.getElementById('calc-assembly-pct').value.trim();
     if(!inputs['calc-product-name']){calcHistoryMessage('Informe o nome do produto para salvar.',true);document.getElementById('calc-product-name').focus();return;}
     for(const id of calcInputIds.slice(3)){
       const el=document.getElementById(id);
@@ -2053,8 +2199,12 @@
         calcHistoryMessage('Preencha os valores numéricos com números válidos, sem valores negativos.',true);el.focus();return;
       }
     }
+    if(document.getElementById('calc-assembly-enabled').checked){
+      const assemblyPct=Number(inputs['calc-assembly-pct']);
+      if(!Number.isFinite(assemblyPct)||assemblyPct<1||assemblyPct>20){calcHistoryMessage('Informe um percentual de montagem entre 1% e 20%.',true);document.getElementById('calc-assembly-pct').focus();return;}
+    }
     const result=computeCalc();
-    if(Object.values(result).some(v=>!Number.isFinite(v))){calcHistoryMessage('Revise os custos cadastrados antes de salvar.',true);return;}
+    if(Object.values(result).some(v=>typeof v==='number'&&!Number.isFinite(v))){calcHistoryMessage('Revise os custos cadastrados antes de salvar.',true);return;}
     const rates={equip:calcSelectedRate('equip'),material:calcSelectedRate('material'),shipping:calcSelectedRate('shipping'),fixed:savedCalcRates?savedCalcRates.fixed:fixedHourlyRate()};
     const extras=JSON.parse(JSON.stringify(calcExtrasCart));
     calcHistoryBusy=true;const btn=document.getElementById('calc-save-btn');btn.disabled=true;
@@ -2078,6 +2228,9 @@
     if(!confirm('Limpar o formulário? Alterações não salvas serão descartadas. Os cálculos já salvos serão mantidos.'))return;
     editingCalcId=null;savedCalcRates=null;
     calcInputIds.forEach(id=>{const el=document.getElementById(id);el.value=el.defaultValue;});
+    document.getElementById('calc-assembly-enabled').checked=false;
+    document.getElementById('calc-assembly-pct').value='10';
+    syncCalcAssembly();
     calcExtrasCart=[];populateCalcSelects();renderCalcExtras();
     document.getElementById('calc-save-btn').textContent='Salvar cálculo';
     document.getElementById('calc-edit-notice').style.display='none';
@@ -2536,7 +2689,7 @@
   function renderOrcamentos(){
     document.getElementById('orc-list').innerHTML = ORCAMENTOS.length ? ORCAMENTOS.slice().reverse().map(o=>{const f=savedQuoteFinancials(o),photoCount=(o.items||[]).filter(it=>it.image&&it.includeImage!==false).length;return `
       <div class="quote-saved" id="quote-${escapeHtml(o.id)}"><div class="quote-saved-head"><div><strong>${o.id} · ${escapeHtml(o.clientName)}</strong><div class="quote-saved-meta">Emitido em ${fmtDate(o.date)}${o.sourceRequestId?' · Tarefa: '+escapeHtml(SOLICITACOES.find(r=>r.id===o.sourceRequestId)?.code||'vinculada'):''} · ${(o.items||[]).length} ${(o.items||[]).length===1?'item':'itens'}${photoCount?` · ${photoCount} ${photoCount===1?'imagem':'imagens'} no PDF`:''} ${o.convertedToPedido ? ' · <span class="tag concluido">pedido criado</span>' : ''}</div><div class="quote-saved-meta">PIX ou débito: ${fmtMoney(f.pixTotal)}${o.paymentMode?` · Cartão: ${fmtMoney(f.cardTotal)} · até ${f.installments}x sem juros`:''}</div></div><div class="quote-saved-total">${fmtMoney(quotePrimaryTotal(o.paymentMode,f))}</div></div>
-        <div class="actions"><button data-pdf-orc="${o.id}">📄 Baixar PDF</button><button data-receipt-orc="${o.id}">🧾 Gerar recibo</button><button data-duplicate-orc="${o.id}">⧉ Duplicar</button>${!o.convertedToPedido ? `<button data-convert-orc="${o.id}">✓ Aceito → Produção</button>` : ''}<button data-del-orc="${o.id}">Remover</button></div>
+        <div class="actions"><button data-pdf-orc="${o.id}">📄 Baixar PDF</button><button data-duplicate-orc="${o.id}">⧉ Duplicar</button>${!o.convertedToPedido ? `<button data-convert-orc="${o.id}">✓ Aceito → Produção</button>` : ''}<button data-del-orc="${o.id}">Remover</button></div>
       </div>
     `}).join('') : '<div class="empty">Nenhum orçamento salvo ainda.</div>';
 
@@ -2544,7 +2697,6 @@
       const orc = ORCAMENTOS.find(o=>o.id===b.dataset.pdfOrc);
       if(!orc)return;b.disabled=true;const original=b.textContent;b.textContent='Preparando PDF…';try{await gerarPdfOrcamento(orc);}catch(e){alert('Não foi possível gerar o PDF. Verifique as imagens e tente novamente.');}finally{b.disabled=false;b.textContent=original;}
     }));
-    document.querySelectorAll('[data-receipt-orc]').forEach(b=>b.addEventListener('click',()=>{const o=ORCAMENTOS.find(x=>x.id===b.dataset.receiptOrc);if(o)abrirReciboOrcamento(o);}));
     document.querySelectorAll('[data-duplicate-orc]').forEach(b=>b.addEventListener('click', ()=>{
       if(quoteSaveBusy)return;
       const o = ORCAMENTOS.find(x=>x.id===b.dataset.duplicateOrc); if(!o) return;
@@ -2567,63 +2719,6 @@
     }));
   }
 
-  function abrirReciboOrcamento(orc){
-  const f=savedQuoteFinancials(orc);
-  const methods=['PIX ou débito','Cartão','Dinheiro','Outra'];
-  const choice=prompt('Forma de pagamento recebida:\n1 - PIX ou débito\n2 - Cartão\n3 - Dinheiro\n4 - Outra',orc.paymentMode==='card'?'2':'1');
-  if(choice===null)return;
-  if(!['1','2','3','4'].includes(choice)){alert('Selecione uma opção válida.');return;}
-  let method=methods[Number(choice)-1];
-  if(choice==='4'){method=prompt('Descreva a forma de pagamento:','');if(!method?.trim())return;}
-  const automatic=choice==='1'?f.pixTotal:choice==='2'?f.cardTotal:f.baseTotal;
-  const received=prompt('Valor efetivamente recebido em R$ (pode ser parcial):',Number(automatic||0).toFixed(2).replace('.',','));
-  if(received===null)return;
-  const rawValue=received.trim().replace(/\s/g,'');const normalized=/,/.test(rawValue)?rawValue.replace(/\./g,'').replace(',','.'):rawValue;const amount=Number(normalized);
-  if(!Number.isFinite(amount)||amount<=0){alert('Valor recebido inválido.');return;}
-  const date=prompt('Data do recebimento (AAAA-MM-DD):',todayISO());
-  if(date===null)return;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(Date.parse(date))){alert('Data inválida.');return;}
-  gerarPdfReciboOrcamento(orc,{method,amount,date});
-}
-  function gerarPdfReciboOrcamento(orc,receipt){
-  if(!window.jspdf?.jsPDF)throw new Error('Gerador de PDF indisponível');
-  const {jsPDF}=window.jspdf,doc=new jsPDF(),width=doc.internal.pageSize.getWidth(),height=doc.internal.pageSize.getHeight(),margin=15;
-  const company={...EMPRESA,...(orc.companySnapshot||{})};
-  const name=company.nome||'Heitor Lab',cnpj=company.cnpj||'Não informado',code=quoteDisplayCode(orc);
-  doc.setFillColor(13,12,16);doc.rect(0,0,width,42,'F');
-  doc.setFillColor(96,69,176);doc.rect(0,40,width,2,'F');
-  try{doc.addImage(LOGO_B64,'JPEG',margin,7,27,27);}catch(e){}
-  doc.setFont('helvetica','bold');doc.setTextColor(255);doc.setFontSize(16);doc.text('RECIBO DE PAGAMENTO',47,15);
-  doc.setFontSize(9);doc.text(String(name),47,23);
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('CNPJ: '+cnpj,47,29);doc.text('Orçamento: '+code,47,35);
-  let y=54;
-  function text(label,value){doc.setTextColor(103,98,109);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(label,margin,y);doc.setTextColor(30,28,34);doc.setFont('helvetica','bold');const lines=doc.splitTextToSize(String(value||'—'),width-75);doc.text(lines,margin+50,y);y+=Math.max(8,lines.length*5);}
-  text('Cliente:',orc.clientName);
-  if(orc.clientDoc)text('CPF/CNPJ:',orc.clientDoc);
-  text('Orçamento:',code);text('Data:',fmtDate(receipt.date));
-  y+=5;
-  const rows=(orc.items||[]).map(it=>[String(it.desc||it.name||it.description||it.productName||it.title||'Produto / serviço'),String(it.qty||1)+' '+String(it.unit||'un.')]);
-  if(rows.length&&typeof doc.autoTable==='function'){
-    doc.autoTable({startY:y,head:[['PRODUTO / SERVIÇO','QUANTIDADE']],body:rows,margin:{left:margin,right:margin,bottom:70},theme:'plain',headStyles:{fillColor:[30,28,34],textColor:255,fontSize:8},styles:{fontSize:8,cellPadding:3.5,lineWidth:{bottom:.15},lineColor:[224,220,228]},columnStyles:{1:{cellWidth:37,halign:'center'}}});
-    y=doc.lastAutoTable.finalY+10;
-  }
-  if(y>height-93){doc.addPage();y=25;}
-  text('Forma de pagamento:',receipt.method);
-  text('Valor recebido:',fmtMoney(receipt.amount));
-  y+=8;
-  const declaration='Declaro, para os devidos fins, que recebi do cliente acima identificado a importância de '+fmtMoney(receipt.amount)+', referente aos produtos e/ou serviços discriminados no orçamento '+code+', conforme a forma de pagamento e a data registradas neste recibo.';
-  doc.setFont('helvetica','normal');doc.setTextColor(30,28,34);doc.setFontSize(9);
-  const lines=doc.splitTextToSize(declaration,width-2*margin);
-  if(y+lines.length*5+43>height-15){doc.addPage();y=25;}
-  doc.text(lines,margin,y);y+=lines.length*5+22;
-  doc.setDrawColor(103,98,109);doc.line(margin+25,y,width-margin-25,y);
-  doc.setFontSize(8);doc.text(String(name)+' · CNPJ '+cnpj,width/2,y+6,{align:'center'});
-  doc.text('Assinatura do responsável',width/2,y+12,{align:'center'});
-  const count=doc.internal.getNumberOfPages();
-  for(let p=1;p<=count;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(103,98,109);doc.text('Recibo vinculado ao orçamento '+code+' · Documento não fiscal',margin,height-8);}
-  const safeClient=String(orc.clientName||'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,60);
-  doc.save('Recibo_'+code+'_'+safeClient+'.pdf');
-}
   function fmtDate(iso){ if(!iso) return '—'; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
 
   function quoteDisplayCode(orc){
@@ -3228,6 +3323,134 @@
   document.getElementById('client-period').addEventListener('change',renderClientAnalytics);document.getElementById('client-search').addEventListener('input',renderClientAnalytics);
 
   // ---------- tema claro/escuro compartilhado com o portal de produtos ----------
+  // ============================================================
+  // MANUTENÇÃO DE EQUIPAMENTOS
+  // ============================================================
+  const MAINT_KEY='manutencoes_equipamentos';
+  let editingMaintenanceId=null, maintenancePhotos=[], maintenanceServices=[];
+  const MAINT_ISSUES=['Não liga','Não aquece','Não extrusa','Impressão falhando','Entupimento','Problema de nivelamento','Erro de temperatura','Ruído anormal','Falha de comunicação','Problema no eixo','Problema no sensor','Manutenção preventiva','Instalação ou atualização','Outro'];
+  const MAINT_VISUAL=['Sem avarias aparentes','Riscos leves','Riscos acentuados','Sujeira ou resíduos','Peças quebradas','Parafusos ausentes','Carenagem danificada','Cabos danificados','Conectores danificados','Mesa riscada','Mesa empenada','Componentes soltos','Sinais de oxidação','Sinais de superaquecimento','Sinais de intervenção anterior'];
+  const MAINT_ACCESSORIES=['Cabo de energia/fonte','Fonte externa','Cabo USB','Cartão de memória','Pendrive','Suporte de filamento','Mesa ou placa de impressão','Bobina de filamento','Tubo PTFE','AMS ou sistema multicolorido','Alimentador externo','Caixa de ferramentas','Espátula','Bicos adicionais','Parafusos ou peças soltas','Manual','Embalagem original'];
+  const MAINT_CHECKS={
+    electrical:['Cabo de alimentação','Fonte','Fusível','Chave liga/desliga','Conectores','Placa principal','Display','Aterramento','Aquecimento da mesa','Aquecimento do hotend','Ventiladores','Sensores de temperatura','Sinais de curto ou superaquecimento'],
+    mechanical:['Correias','Polias','Rolamentos','Guias lineares','Rodas','Fusos','Motores','Estrutura','Parafusos','Movimentação dos eixos','Alinhamento','Nivelamento da mesa','Folgas','Ruídos anormais','Lubrificação'],
+    extrusion:['Extrusor','Engrenagens','Hotend','Bico','Garganta','Tubo PTFE','Sensor de filamento','Alimentação do filamento','Ventilação do hotend','Ventilação da peça','Sinais de entupimento','Vazamento de material'],
+    software:['Inicialização do sistema','Firmware','Conexão USB','Conexão Wi-Fi','Leitura de cartão','Leitura de pendrive','Calibração automática','Sensores','Câmera','Aplicativo','AMS ou sistema multicolorido'],
+    tests:['Máquina liga normalmente','Aquecimento do bico','Aquecimento da mesa','Movimentação dos eixos','Extrusão','Nivelamento','Calibração','Teste de impressão','Qualidade da impressão','Conexão Wi-Fi ou USB','Câmera','AMS','Teste de segurança','Limpeza final']
+  };
+  const MAINT_FIELDS=['received-at','received-by','client','phone','email','brand','model','type','serial','status','analysis-date','pin','complaint','failure-frequency','prior-repair','impact','client-notes','accessory-notes','entry-condition','video-links','technical-notes','diagnosis','cause','required-service','optional-service','general-condition','estimate','estimated-time','authorization','authorization-notes','test-result','test-object','test-notes','delivered-at','received-back-by','receiver-doc','final-value','payment','warranty','final-summary','delivery-notes'];
+  const maintValue=id=>document.getElementById('maint-'+id)?.value?.trim?.()||'';
+  const maintenanceSlug=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+  function renderMaintenanceControls(){
+    const flags=(items,group)=>items.map((name,index)=>`<label class="maintenance-flag"><input type="checkbox" data-maint-flag="${group}" value="${index}"><span>${escapeHtml(name)}</span></label>`).join('');
+    document.getElementById('maint-issue-flags').innerHTML=flags(MAINT_ISSUES,'issues');
+    document.getElementById('maint-visual-flags').innerHTML=flags(MAINT_VISUAL,'visual');
+    document.getElementById('maint-accessories').innerHTML=MAINT_ACCESSORIES.map((name,index)=>`<div class="maintenance-check"><label>${escapeHtml(name)}</label><select data-maint-accessory="${index}"><option>Não informado</option><option>Sim</option><option>Não</option><option>Não se aplica</option></select></div>`).join('');
+    Object.entries(MAINT_CHECKS).forEach(([group,items])=>{
+      const container=document.getElementById('maint-'+(group==='tests'?'tests':'check-'+group));
+      if(!container)return;
+      container.innerHTML=items.map((name,index)=>`<div class="maintenance-check"><label>${escapeHtml(name)}</label><select data-maint-check="${group}" data-index="${index}"><option>Não verificado</option><option>Normal</option><option>Com defeito</option><option>Não testado</option><option>Não se aplica</option>${group==='tests'?'<option>Aprovado</option><option>Aprovado com ressalvas</option><option>Reprovado</option>':''}</select></div>`).join('');
+    });
+    document.getElementById('maint-client-list').innerHTML=CLIENTES.map(c=>`<option value="${escapeHtml(c.name||'')}"></option>`).join('');
+  }
+  function maintenanceLocalDateTime(value=new Date()){
+    const date=value instanceof Date?value:new Date(value);if(Number.isNaN(date.getTime()))return '';
+    const pad=n=>String(n).padStart(2,'0');return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+  function collectMaintenanceFlags(group,items){return [...document.querySelectorAll(`[data-maint-flag="${group}"]:checked`)].map(el=>items[Number(el.value)]).filter(Boolean);}
+  function applyMaintenanceFlags(group,items,values=[]){document.querySelectorAll(`[data-maint-flag="${group}"]`).forEach(el=>{el.checked=values.includes(items[Number(el.value)]);});}
+  function collectMaintenanceChecks(group){const items=group==='accessories'?MAINT_ACCESSORIES:MAINT_CHECKS[group];const attr=group==='accessories'?'data-maint-accessory':'data-maint-check';return [...document.querySelectorAll(`[${attr}${group==='accessories'?'':`="${group}"}`}]`)].map((el,index)=>({name:items[index],status:el.value}));}
+  function applyMaintenanceChecks(group,values=[]){
+    const attr=group==='accessories'?'data-maint-accessory':'data-maint-check';const selector=group==='accessories'?`[${attr}]`:`[${attr}="${group}"]`;
+    document.querySelectorAll(selector).forEach((el,index)=>{const saved=values.find(x=>x.name===(group==='accessories'?MAINT_ACCESSORIES:MAINT_CHECKS[group])[index]);el.value=saved?.status||el.options[0].value;});
+  }
+  function renderMaintenancePhotos(){
+    document.getElementById('maint-photo-grid').innerHTML=maintenancePhotos.map((photo,index)=>`<div class="maintenance-photo"><img src="${photo.data}" alt="Registro ${index+1}"><button type="button" data-remove-maint-photo="${index}" aria-label="Remover foto">×</button></div>`).join('');
+    document.querySelectorAll('[data-remove-maint-photo]').forEach(btn=>btn.addEventListener('click',()=>{maintenancePhotos.splice(Number(btn.dataset.removeMaintPhoto),1);renderMaintenancePhotos();}));
+  }
+  async function compressMaintenanceImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const max=1000,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve({name:file.name,data:canvas.toDataURL('image/jpeg',.68)});};img.src=reader.result;};reader.readAsDataURL(file);});}
+  document.getElementById('maint-photos-input').addEventListener('change',async event=>{
+    const files=[...event.target.files];if(maintenancePhotos.length+files.length>6){showToast('Use no máximo seis fotos por ficha.','error');event.target.value='';return;}
+    try{for(const file of files)maintenancePhotos.push(await compressMaintenanceImage(file));renderMaintenancePhotos();showToast('Fotos preparadas para a ficha.');}catch(e){showToast('Não foi possível preparar uma das imagens.','error');}event.target.value='';
+  });
+  function maintenanceServiceTotal(){return maintenanceServices.reduce((sum,item)=>sum+(Number(item.qty)||0)*(Number(item.value)||0),0);}
+  function renderMaintenanceServices(){
+    const box=document.getElementById('maint-service-rows');
+    box.innerHTML=maintenanceServices.length?maintenanceServices.map((item,index)=>`<div class="maintenance-service-row" data-maint-service-row="${index}"><div class="field wide"><label>Descrição</label><input data-maint-service-field="description" value="${escapeHtml(item.description||'')}"></div><div class="field"><label>Tipo</label><select data-maint-service-field="type"><option ${item.type==='Peça'?'selected':''}>Peça</option><option ${item.type==='Serviço'?'selected':''}>Serviço</option></select></div><div class="field"><label>Qtd.</label><input data-maint-service-field="qty" type="number" min="0" step="1" value="${Number(item.qty)||1}"></div><div class="field"><label>Valor unitário</label><input data-maint-service-field="value" type="number" min="0" step="0.01" value="${Number(item.value)||0}"></div><button class="btn secondary small" type="button" data-remove-maint-service="${index}">Remover</button></div>`).join(''):'<p class="hint">Nenhuma peça ou serviço adicionado.</p>';
+    box.querySelectorAll('[data-maint-service-field]').forEach(input=>input.addEventListener('input',()=>{const row=input.closest('[data-maint-service-row]'),item=maintenanceServices[Number(row.dataset.maintServiceRow)],field=input.dataset.maintServiceField;item[field]=field==='qty'||field==='value'?Number(input.value)||0:input.value;renderMaintenanceServiceSummary();}));
+    box.querySelectorAll('[data-remove-maint-service]').forEach(btn=>btn.addEventListener('click',()=>{maintenanceServices.splice(Number(btn.dataset.removeMaintService),1);renderMaintenanceServices();}));renderMaintenanceServiceSummary();
+  }
+  function renderMaintenanceServiceSummary(){const parts=maintenanceServices.filter(x=>x.type==='Peça').reduce((s,x)=>s+Number(x.qty||0)*Number(x.value||0),0),services=maintenanceServices.filter(x=>x.type==='Serviço').reduce((s,x)=>s+Number(x.qty||0)*Number(x.value||0),0),box=document.getElementById('maint-service-summary');if(box)box.innerHTML=`<div class="summary-row"><span>Peças</span><strong>${fmtMoney(parts)}</strong></div><div class="summary-row"><span>Serviços</span><strong>${fmtMoney(services)}</strong></div><div class="summary-row big"><span>Total previsto</span><strong>${fmtMoney(parts+services)}</strong></div>`;}
+  document.getElementById('maint-add-service').addEventListener('click',()=>{maintenanceServices.push({description:'',type:'Serviço',qty:1,value:0});renderMaintenanceServices();});
+  function maintenanceRecordFromForm(existing={}){
+    const now=new Date().toISOString(),status=maintValue('status');
+    const record={...existing,id:existing.id||nextSeqId(MANUTENCOES,'MAN'),createdAt:existing.createdAt||now,updatedAt:now,receivedAt:maintValue('received-at'),receivedBy:maintValue('received-by'),client:maintValue('client'),phone:formatPhoneBR(maintValue('phone')),email:maintValue('email'),brand:maintValue('brand'),model:maintValue('model'),type:maintValue('type'),serial:maintValue('serial'),status,analysisDate:maintValue('analysis-date'),pin:maintValue('pin'),complaint:maintValue('complaint'),issueFlags:collectMaintenanceFlags('issues',MAINT_ISSUES),failureFrequency:maintValue('failure-frequency'),priorRepair:maintValue('prior-repair'),impact:maintValue('impact'),clientNotes:maintValue('client-notes'),accessories:collectMaintenanceChecks('accessories'),accessoryNotes:maintValue('accessory-notes'),visualFlags:collectMaintenanceFlags('visual',MAINT_VISUAL),entryCondition:maintValue('entry-condition'),photos:maintenancePhotos,videoLinks:maintValue('video-links').split(/\n+/).map(x=>x.trim()).filter(Boolean),checks:{electrical:collectMaintenanceChecks('electrical'),mechanical:collectMaintenanceChecks('mechanical'),extrusion:collectMaintenanceChecks('extrusion'),software:collectMaintenanceChecks('software')},technicalNotes:maintValue('technical-notes'),diagnosis:maintValue('diagnosis'),cause:maintValue('cause'),requiredService:maintValue('required-service'),optionalService:maintValue('optional-service'),generalCondition:maintValue('general-condition'),estimate:Number(maintValue('estimate'))||0,estimatedTime:maintValue('estimated-time'),authorization:maintValue('authorization'),authorizationNotes:maintValue('authorization-notes'),services:maintenanceServices,testChecks:collectMaintenanceChecks('tests'),testResult:maintValue('test-result'),testObject:maintValue('test-object'),testNotes:maintValue('test-notes'),deliveredAt:maintValue('delivered-at'),receivedBackBy:maintValue('received-back-by'),receiverDoc:maintValue('receiver-doc'),finalValue:Number(maintValue('final-value'))||0,payment:maintValue('payment'),warranty:maintValue('warranty'),finalSummary:maintValue('final-summary'),deliveryNotes:maintValue('delivery-notes')};
+    const history=Array.isArray(existing.history)?[...existing.history]:[];if(!existing.id)history.push({at:now,label:'Ficha criada',status});else if(existing.status!==status)history.push({at:now,label:`Situação alterada de ${existing.status||'não informada'} para ${status}`,status});else history.push({at:now,label:'Ficha atualizada',status});record.history=history;return record;
+  }
+  function resetMaintenanceForm(){
+    editingMaintenanceId=null;maintenancePhotos=[];maintenanceServices=[];document.getElementById('maint-code').value='';
+    MAINT_FIELDS.forEach(id=>{const el=document.getElementById('maint-'+id);if(!el)return;if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';});
+    document.getElementById('maint-received-at').value=maintenanceLocalDateTime();document.getElementById('maint-status').value='Aguardando análise';document.getElementById('maint-type').value='Impressora 3D FDM';
+    applyMaintenanceFlags('issues',MAINT_ISSUES,[]);applyMaintenanceFlags('visual',MAINT_VISUAL,[]);applyMaintenanceChecks('accessories',[]);Object.keys(MAINT_CHECKS).forEach(group=>applyMaintenanceChecks(group,[]));renderMaintenancePhotos();renderMaintenanceServices();renderMaintenanceEvents(null);document.getElementById('maint-message').innerHTML='';
+  }
+  function renderMaintenanceEvents(record){const box=document.getElementById('maint-events'),events=record?.history||[];box.innerHTML=events.length?events.slice().reverse().map(e=>`<div class="maintenance-event"><strong>${escapeHtml(e.label)}</strong><div class="hint">${new Date(e.at).toLocaleString('pt-BR')}</div></div>`).join(''):'<p class="hint">O histórico começará após o primeiro salvamento.</p>';}
+  function openMaintenance(record){
+    editingMaintenanceId=record.id;document.getElementById('maint-editor').style.display='block';document.getElementById('maint-code').value=record.id;
+    const values={'received-at':record.receivedAt,'received-by':record.receivedBy,client:record.client,phone:record.phone,email:record.email,brand:record.brand,model:record.model,type:record.type,serial:record.serial,status:record.status,'analysis-date':record.analysisDate,pin:record.pin,complaint:record.complaint,'failure-frequency':record.failureFrequency,'prior-repair':record.priorRepair,impact:record.impact,'client-notes':record.clientNotes,'accessory-notes':record.accessoryNotes,'entry-condition':record.entryCondition,'video-links':(record.videoLinks||[]).join('\n'),'technical-notes':record.technicalNotes,diagnosis:record.diagnosis,cause:record.cause,'required-service':record.requiredService,'optional-service':record.optionalService,'general-condition':record.generalCondition,estimate:record.estimate,'estimated-time':record.estimatedTime,authorization:record.authorization,'authorization-notes':record.authorizationNotes,'test-result':record.testResult,'test-object':record.testObject,'test-notes':record.testNotes,'delivered-at':record.deliveredAt,'received-back-by':record.receivedBackBy,'receiver-doc':record.receiverDoc,'final-value':record.finalValue,payment:record.payment,warranty:record.warranty,'final-summary':record.finalSummary,'delivery-notes':record.deliveryNotes};
+    Object.entries(values).forEach(([id,value])=>{const el=document.getElementById('maint-'+id);if(el)el.value=value??'';});maintenancePhotos=JSON.parse(JSON.stringify(record.photos||[]));maintenanceServices=JSON.parse(JSON.stringify(record.services||[]));applyMaintenanceFlags('issues',MAINT_ISSUES,record.issueFlags||[]);applyMaintenanceFlags('visual',MAINT_VISUAL,record.visualFlags||[]);applyMaintenanceChecks('accessories',record.accessories||[]);['electrical','mechanical','extrusion','software'].forEach(group=>applyMaintenanceChecks(group,record.checks?.[group]||[]));applyMaintenanceChecks('tests',record.testChecks||[]);renderMaintenancePhotos();renderMaintenanceServices();renderMaintenanceEvents(record);updateMobilePrimaryAction();document.getElementById('maint-editor').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function renderMaintenanceList(){
+    const list=document.getElementById('maint-list');if(!list)return;const query=(document.getElementById('maint-search').value||'').toLocaleLowerCase('pt-BR'),status=document.getElementById('maint-filter-status').value;
+    const rows=MANUTENCOES.filter(r=>(!status||r.status===status)&&[r.id,r.client,r.brand,r.model,r.serial,r.complaint].join(' ').toLocaleLowerCase('pt-BR').includes(query)).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+    list.innerHTML=`<h3 style="margin-top:0;">Registros (${rows.length})</h3>`+(rows.length?rows.map(r=>`<div class="maintenance-record"><div class="maintenance-record-head"><div><strong>${escapeHtml(r.id)} · ${escapeHtml([r.brand,r.model].filter(Boolean).join(' '))}</strong><div class="hint">${escapeHtml(r.client||'Cliente não informado')} · Recebido em ${r.receivedAt?new Date(r.receivedAt).toLocaleString('pt-BR'):'data não informada'}</div><div style="margin-top:6px;">${escapeHtml(r.complaint||'Sem relato cadastrado')}</div></div><span class="maintenance-status">${escapeHtml(r.status||'Sem situação')}</span></div><div class="actions" style="margin-top:10px;"><button class="btn small" data-edit-maint="${r.id}" type="button">Abrir ficha</button><button class="btn secondary small" data-maint-pdf="entry" data-id="${r.id}" type="button">PDF entrada</button><button class="btn secondary small" data-maint-pdf="final" data-id="${r.id}" type="button">PDF final</button><button class="btn secondary small" data-maint-pdf="complete" data-id="${r.id}" type="button">Dossiê</button>${r.status!=='Arquivado'?`<button class="btn secondary small" data-archive-maint="${r.id}" type="button">Arquivar</button>`:''}</div></div>`).join(''):'<div class="empty">Nenhuma ficha encontrada. Clique em “Nova ficha” para começar.</div>');
+    list.querySelectorAll('[data-edit-maint]').forEach(btn=>btn.addEventListener('click',()=>{const r=MANUTENCOES.find(x=>x.id===btn.dataset.editMaint);if(r)openMaintenance(r);}));list.querySelectorAll('[data-maint-pdf]').forEach(btn=>btn.addEventListener('click',()=>{const r=MANUTENCOES.find(x=>x.id===btn.dataset.id);if(r)generateMaintenancePdf(r,btn.dataset.maintPdf);}));list.querySelectorAll('[data-archive-maint]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Arquivar esta ficha? O registro e os PDFs continuarão disponíveis.'))return;const latest=await getJSON(MAINT_KEY,MANUTENCOES),now=new Date().toISOString(),next=latest.map(r=>r.id===btn.dataset.archiveMaint?{...r,status:'Arquivado',updatedAt:now,history:[...(r.history||[]),{at:now,label:'Ficha arquivada',status:'Arquivado'}]}:r);await setJSON(MAINT_KEY,next);MANUTENCOES=next;renderMaintenanceList();}));
+  }
+  document.getElementById('maint-new-btn').addEventListener('click',()=>{resetMaintenanceForm();document.getElementById('maint-editor').style.display='block';updateMobilePrimaryAction();document.getElementById('maint-client').focus();});
+  document.getElementById('maint-cancel-btn').addEventListener('click',()=>{document.getElementById('maint-editor').style.display='none';editingMaintenanceId=null;updateMobilePrimaryAction();window.scrollTo({top:0,behavior:'smooth'});});
+  document.getElementById('maint-search').addEventListener('input',renderMaintenanceList);document.getElementById('maint-filter-status').addEventListener('change',renderMaintenanceList);
+  document.getElementById('maint-phone').addEventListener('input',e=>{e.target.value=formatPhoneBR(e.target.value);});
+  document.getElementById('maint-save-btn').addEventListener('click',async()=>{
+    const client=maintValue('client'),brand=maintValue('brand'),model=maintValue('model'),complaint=maintValue('complaint');if(!client||!brand||!model||!complaint){document.getElementById('maint-message').innerHTML='<div class="msg err">Preencha cliente, marca, modelo e o serviço ou defeito informado.</div>';return;}
+    const button=document.getElementById('maint-save-btn');button.disabled=true;try{const latest=await getJSON(MAINT_KEY,MANUTENCOES),existing=latest.find(r=>r.id===editingMaintenanceId)||null,record=maintenanceRecordFromForm(existing||{}),next=existing?latest.map(r=>r.id===existing.id?record:r):[record,...latest];await setJSON(MAINT_KEY,next);MANUTENCOES=next;editingMaintenanceId=record.id;document.getElementById('maint-code').value=record.id;renderMaintenanceEvents(record);renderMaintenanceList();document.getElementById('maint-message').innerHTML=`<div class="msg ok">${escapeHtml(record.id)} salva com sucesso.</div>`;showToast('Ficha de manutenção salva.');}catch(e){document.getElementById('maint-message').innerHTML=`<div class="msg err">${escapeHtml(e.message)}</div>`;}finally{button.disabled=false;}
+  });
+  function maintenancePdfRecord(){const existing=MANUTENCOES.find(r=>r.id===editingMaintenanceId)||{};return maintenanceRecordFromForm(existing);}
+  function pdfMaintenanceHeader(doc,record,title){doc.setFillColor(20,18,25);doc.rect(0,0,210,30,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(EMPRESA.nome||'HL 3D Solutions',14,13);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(`${EMPRESA.cnpj||''}  |  ${EMPRESA.telefone||''}  |  ${EMPRESA.cidade||'Uberaba/MG'}`,14,20);doc.setTextColor(20,20,24);doc.setFontSize(15);doc.setFont('helvetica','bold');doc.text(title,14,40);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text(`Ficha: ${record.id||'Ainda não salva'}  |  Emissão: ${new Date().toLocaleString('pt-BR')}`,14,46);return 53;}
+  function pdfMaintenanceText(doc,label,value,y){const text=String(value||'Não informado');doc.setFontSize(9);const lines=doc.splitTextToSize(text,178);if(y+10+(lines.length*4)>280){doc.addPage();y=20;}doc.setFont('helvetica','bold');doc.text(label,14,y);doc.setFont('helvetica','normal');doc.text(lines,14,y+5);return y+7+(lines.length*4);}
+  function pdfMaintenanceTable(doc,title,rows,y){if(y>245){doc.addPage();y=18;}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(title,14,y);doc.autoTable({startY:y+4,head:[['Item','Situação']],body:(rows||[]).map(x=>[x.name,x.status]),theme:'grid',styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[14,138,150]},margin:{left:14,right:14}});return doc.lastAutoTable.finalY+7;}
+  function pdfMaintenanceFooter(doc){const pages=doc.getNumberOfPages();for(let page=1;page<=pages;page++){doc.setPage(page);doc.setDrawColor(210);doc.line(14,287,196,287);doc.setFontSize(7);doc.setTextColor(90);doc.text('Documento gerado pelo portal interno de manutenção. Assinaturas podem ser realizadas manualmente.',14,292);doc.text(`${page}/${pages}`,190,292,{align:'right'});}}
+  function pdfMaintenanceSection(doc,record,type,startY){let y=startY;
+    if(type==='identification'){y=pdfMaintenanceText(doc,'CLIENTE',`${record.client||'—'} · ${record.phone||'sem telefone'} · ${record.email||'sem e-mail'}`,y);y=pdfMaintenanceText(doc,'EQUIPAMENTO',`${record.brand||''} ${record.model||''} · ${record.type||''} · Série: ${record.serial||'não informada'}`,y);y=pdfMaintenanceText(doc,'RECEBIMENTO',`${record.receivedAt?new Date(record.receivedAt).toLocaleString('pt-BR'):'—'} · Responsável: ${record.receivedBy||'—'} · Situação: ${record.status||'—'}`,y);}
+    if(type==='complaint'){y=pdfMaintenanceText(doc,'RELATO DO CLIENTE',record.complaint,y);y=pdfMaintenanceText(doc,'SINTOMAS MARCADOS',(record.issueFlags||[]).join(', ')||'Nenhum',y);y=pdfMaintenanceText(doc,'INFORMAÇÕES COMPLEMENTARES',`Frequência: ${record.failureFrequency||'—'} · Reparo anterior: ${record.priorRepair||'—'} · Impacto/transporte: ${record.impact||'—'}\n${record.clientNotes||''}`,y);}
+    if(type==='accessories')y=pdfMaintenanceTable(doc,'Itens e acessórios recebidos',record.accessories,y);
+    if(type==='visual'){y=pdfMaintenanceText(doc,'CONDIÇÃO VISUAL',(record.visualFlags||[]).join(', ')||'Não informada',y);y=pdfMaintenanceText(doc,'COMO O EQUIPAMENTO CHEGOU',record.entryCondition,y);if(record.photos?.length){const usable=record.photos.slice(0,4);for(let i=0;i<usable.length;i++){if(y>235){doc.addPage();y=18;}try{doc.addImage(usable[i].data,'JPEG',14+(i%2)*91,y,86,58);if(i%2===1||i===usable.length-1)y+=64;}catch(e){}}}}
+    if(type==='technical'){y=pdfMaintenanceTable(doc,'Parte elétrica',record.checks?.electrical,y);y=pdfMaintenanceTable(doc,'Parte mecânica',record.checks?.mechanical,y);y=pdfMaintenanceTable(doc,'Extrusão',record.checks?.extrusion,y);y=pdfMaintenanceTable(doc,'Software e comunicação',record.checks?.software,y);y=pdfMaintenanceText(doc,'OBSERVAÇÕES TÉCNICAS',record.technicalNotes,y);}
+    if(type==='diagnosis'){y=pdfMaintenanceText(doc,'DIAGNÓSTICO',record.diagnosis,y);y=pdfMaintenanceText(doc,'CAUSA PROVÁVEL / COMPONENTES',record.cause,y);y=pdfMaintenanceText(doc,'SERVIÇO OBRIGATÓRIO',record.requiredService,y);y=pdfMaintenanceText(doc,'RECOMENDAÇÕES OPCIONAIS',record.optionalService,y);y=pdfMaintenanceText(doc,'ORÇAMENTO E AUTORIZAÇÃO',`Condição geral: ${record.generalCondition||'—'} · Estimativa: ${fmtMoney(record.estimate)} · Prazo: ${record.estimatedTime||'—'} · Autorização: ${record.authorization||'—'}\n${record.authorizationNotes||''}`,y);}
+    if(type==='services'){doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Peças e serviços',14,y);doc.autoTable({startY:y+4,head:[['Descrição','Tipo','Qtd.','Unitário','Total']],body:(record.services||[]).map(x=>[x.description,x.type,x.qty,fmtMoney(x.value),fmtMoney(Number(x.qty||0)*Number(x.value||0))]),foot:[['','','','','Total: '+fmtMoney((record.services||[]).reduce((s,x)=>s+Number(x.qty||0)*Number(x.value||0),0))]],theme:'grid',styles:{fontSize:8},headStyles:{fillColor:[14,138,150]},margin:{left:14,right:14}});y=doc.lastAutoTable.finalY+7;}
+    if(type==='tests'){y=pdfMaintenanceTable(doc,'Testes após a manutenção',record.testChecks,y);y=pdfMaintenanceText(doc,'RESULTADO GERAL',`${record.testResult||'Não testado'} · Objeto de teste: ${record.testObject||'—'}`,y);y=pdfMaintenanceText(doc,'OBSERVAÇÕES DOS TESTES',record.testNotes,y);}
+    if(type==='delivery'){y=pdfMaintenanceText(doc,'RESUMO DO SERVIÇO EXECUTADO',record.finalSummary,y);y=pdfMaintenanceText(doc,'ENTREGA',`${record.deliveredAt?new Date(record.deliveredAt).toLocaleString('pt-BR'):'Não informada'} · Retirado por: ${record.receivedBackBy||'—'} · Documento/telefone: ${record.receiverDoc||'—'}`,y);y=pdfMaintenanceText(doc,'PAGAMENTO E GARANTIA',`Valor: ${fmtMoney(record.finalValue)} · Forma: ${record.payment||'—'} · Garantia: ${record.warranty||'—'}`,y);y=pdfMaintenanceText(doc,'ORIENTAÇÕES E RESSALVAS',record.deliveryNotes,y);if(y>250){doc.addPage();y=30;}doc.line(20,y+18,90,y+18);doc.line(120,y+18,190,y+18);doc.setFontSize(8);doc.text('Responsável técnico',55,y+23,{align:'center'});doc.text('Cliente / responsável pela retirada',155,y+23,{align:'center'});y+=30;}
+    return y;
+  }
+  function generateMaintenancePdf(record,type='entry'){
+    if(!record.client||!record.brand||!record.model){showToast('Preencha ao menos cliente, marca e modelo antes de gerar o documento.','error');return;}
+    const {jsPDF}=window.jspdf,doc=new jsPDF(),titles={entry:'Resumo de entrada do equipamento',final:'Resumo final da manutenção',identification:'Identificação e recebimento',complaint:'Relato do cliente',accessories:'Itens recebidos',visual:'Estado visual',technical:'Checklist técnico',diagnosis:'Diagnóstico e autorização',services:'Serviços e peças',tests:'Testes após manutenção',delivery:'Entrega e encerramento',complete:'Dossiê completo de manutenção'},title=titles[type]||titles.entry;let y=pdfMaintenanceHeader(doc,record,title);
+    if(type==='entry'){
+      y=pdfMaintenanceText(doc,'CLIENTE',`${record.client} · ${record.phone||'sem telefone'}`,y);y=pdfMaintenanceText(doc,'EQUIPAMENTO',`${record.brand} ${record.model} · ${record.type||''} · Série: ${record.serial||'não informada'}`,y);y=pdfMaintenanceText(doc,'RELATO DO CLIENTE',record.complaint,y);y=pdfMaintenanceText(doc,'CONDIÇÃO NO RECEBIMENTO',record.entryCondition||(record.visualFlags||[]).join(', ')||'Sem observações registradas',y);
+      const received=(record.accessories||[]).filter(x=>x.status==='Sim').map(x=>x.name);y=pdfMaintenanceText(doc,'ITENS RECEBIDOS',received.join(', ')||'Nenhum acessório marcado como recebido',y);y=pdfMaintenanceText(doc,'OBSERVAÇÕES',record.accessoryNotes||record.clientNotes||'Sem observações adicionais',y);
+      if(record.photos?.length&&y<205){const photos=record.photos.slice(0,2);photos.forEach((photo,index)=>{try{doc.addImage(photo.data,'JPEG',14+index*91,y,86,58);}catch(e){}});y+=64;}
+      if(y<248){doc.line(20,y+17,90,y+17);doc.line(120,y+17,190,y+17);doc.setFontSize(8);doc.text('Responsável pelo recebimento',55,y+22,{align:'center'});doc.text('Cliente',155,y+22,{align:'center'});}
+    }else if(type==='final'){
+      y=pdfMaintenanceText(doc,'CLIENTE E EQUIPAMENTO',`${record.client} · ${record.brand} ${record.model} · Ficha ${record.id}`,y);y=pdfMaintenanceText(doc,'DIAGNÓSTICO',record.diagnosis,y);y=pdfMaintenanceText(doc,'SERVIÇO EXECUTADO',record.finalSummary||record.requiredService,y);
+      if(record.services?.length){doc.autoTable({startY:y,head:[['Peça/serviço','Qtd.','Total']],body:record.services.map(x=>[x.description,x.qty,fmtMoney(Number(x.qty||0)*Number(x.value||0))]),theme:'grid',styles:{fontSize:8},headStyles:{fillColor:[14,138,150]},margin:{left:14,right:14}});y=doc.lastAutoTable.finalY+7;}
+      y=pdfMaintenanceText(doc,'TESTES',`${record.testResult||'Não testado'}${record.testNotes?' · '+record.testNotes:''}`,y);y=pdfMaintenanceText(doc,'VALOR, PAGAMENTO E GARANTIA',`${fmtMoney(record.finalValue)} · ${record.payment||'forma não informada'} · ${record.warranty||'garantia não informada'}`,y);y=pdfMaintenanceText(doc,'ORIENTAÇÕES',record.deliveryNotes,y);if(y>250){doc.addPage();y=30;}doc.line(20,y+17,90,y+17);doc.line(120,y+17,190,y+17);doc.setFontSize(8);doc.text('Responsável técnico',55,y+22,{align:'center'});doc.text('Cliente / responsável pela retirada',155,y+22,{align:'center'});
+    }else{
+      const sections=type==='complete'?['identification','complaint','accessories','visual','technical','diagnosis','services','tests','delivery']:[type];
+      sections.forEach((section,index)=>{if(index>0){doc.addPage();y=pdfMaintenanceHeader(doc,record,titles[section]||title);}y=pdfMaintenanceSection(doc,record,section,y);});
+    }
+    pdfMaintenanceFooter(doc);doc.save(`${record.id||'ficha'}_${type}_manutencao.pdf`);
+  }
+  document.getElementById('maint-pdf-preview').addEventListener('click',()=>generateMaintenancePdf(maintenancePdfRecord(),document.getElementById('maint-pdf-type').value));document.getElementById('maint-pdf-entry').addEventListener('click',()=>generateMaintenancePdf(maintenancePdfRecord(),'entry'));document.getElementById('maint-pdf-final').addEventListener('click',()=>generateMaintenancePdf(maintenancePdfRecord(),'final'));document.getElementById('maint-pdf-complete').addEventListener('click',()=>generateMaintenancePdf(maintenancePdfRecord(),'complete'));
+  renderMaintenanceControls();resetMaintenanceForm();
+
   const DENSITY_KEY='hl_density';
   const densityButton=document.getElementById('density-toggle-btn');
   function applyDensity(mode){
