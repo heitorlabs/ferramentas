@@ -3379,7 +3379,7 @@
   }
   function collectMaintenanceFlags(group,items){return [...document.querySelectorAll(`[data-maint-flag="${group}"]:checked`)].map(el=>items[Number(el.value)]).filter(Boolean);}
   function applyMaintenanceFlags(group,items,values=[]){document.querySelectorAll(`[data-maint-flag="${group}"]`).forEach(el=>{el.checked=values.includes(items[Number(el.value)]);});}
-  function collectMaintenanceChecks(group){const items=group==='accessories'?MAINT_ACCESSORIES:MAINT_CHECKS[group];const attr=group==='accessories'?'data-maint-accessory':'data-maint-check';return [...document.querySelectorAll(`[${attr}${group==='accessories'?'':`="${group}"}`}]`)].map((el,index)=>({name:items[index],status:el.value}));}
+  function collectMaintenanceChecks(group){const items=group==='accessories'?MAINT_ACCESSORIES:MAINT_CHECKS[group];const selector=group==='accessories'?'[data-maint-accessory]':`[data-maint-check="${group}"]`;return [...document.querySelectorAll(selector)].map((el,index)=>({name:items[index],status:el.value}));}
   function applyMaintenanceChecks(group,values=[]){
     const attr=group==='accessories'?'data-maint-accessory':'data-maint-check';const selector=group==='accessories'?`[${attr}]`:`[${attr}="${group}"]`;
     document.querySelectorAll(selector).forEach((el,index)=>{const saved=values.find(x=>x.name===(group==='accessories'?MAINT_ACCESSORIES:MAINT_CHECKS[group])[index]);el.value=saved?.status||el.options[0].value;});
