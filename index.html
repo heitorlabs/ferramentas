@@ -916,6 +916,7 @@
           <div><h3 style="margin:0 0 4px;">Fichas de manutenção</h3><p class="hint" style="margin:0;">Pesquise uma ficha existente ou inicie um novo atendimento.</p></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="maint-search" type="search" placeholder="Cliente, ficha, marca ou modelo"><select id="maint-filter-status"><option value="">Todas as situações</option><option>Aguardando análise</option><option>Em diagnóstico</option><option>Aguardando orçamento</option><option>Aguardando autorização</option><option>Aguardando peça</option><option>Em manutenção</option><option>Em testes</option><option>Pronto para retirada</option><option>Entregue</option><option>Não reparado</option><option>Arquivado</option></select><button class="btn" id="maint-new-btn" type="button">+ Nova ficha</button></div>
         </div>
+        <div class="panel"><div class="actions"><button class="btn secondary" id="maint-physical-batch" type="button">Gerar lote de 10 fichas físicas</button><button class="btn secondary" id="maint-physical-reprint" type="button">Reimprimir último lote</button></div><p class="hint" id="maint-batch-message" role="status">Um PDF com 10 folhas em branco e números consecutivos. Depois de usar uma folha, pesquise o número impresso e abra a ficha reservada.</p></div>
         <div id="maint-list" class="panel"></div>
 
         <div id="maint-editor" style="display:none;">
@@ -3446,31 +3447,35 @@
   function renderMaintenanceEvents(record){const box=document.getElementById('maint-events'),events=record?.history||[];box.innerHTML=events.length?events.slice().reverse().map(e=>`<div class="maintenance-event"><strong>${escapeHtml(e.label)}</strong><div class="hint">${new Date(e.at).toLocaleString('pt-BR')}</div></div>`).join(''):'<p class="hint">O histórico começará após o primeiro salvamento.</p>';}
   function openMaintenance(record){
     editingMaintenanceId=record.id;document.getElementById('maint-editor').style.display='block';document.getElementById('maint-code').value=record.id;
-    const values={'received-at':record.receivedAt,'received-by':record.receivedBy,client:record.client,phone:record.phone,email:record.email,brand:record.brand,model:record.model,type:record.type,serial:record.serial,status:record.status,'analysis-date':record.analysisDate,pin:record.pin,complaint:record.complaint,'failure-frequency':record.failureFrequency,'prior-repair':record.priorRepair,impact:record.impact,'client-notes':record.clientNotes,'accessory-notes':record.accessoryNotes,'entry-condition':record.entryCondition,'video-links':(record.videoLinks||[]).join('\n'),'technical-notes':record.technicalNotes,diagnosis:record.diagnosis,cause:record.cause,'required-service':record.requiredService,'optional-service':record.optionalService,'general-condition':record.generalCondition,estimate:record.estimate,'estimated-time':record.estimatedTime,authorization:record.authorization,'authorization-notes':record.authorizationNotes,'test-result':record.testResult,'test-object':record.testObject,'test-notes':record.testNotes,'delivered-at':record.deliveredAt,'received-back-by':record.receivedBackBy,'receiver-doc':record.receiverDoc,'final-value':record.finalValue,payment:record.payment,warranty:record.warranty,'final-summary':record.finalSummary,'delivery-notes':record.deliveryNotes};
+    const values={'received-at':record.receivedAt||(record.physicalReserved?maintenanceLocalDateTime():''),'received-by':record.receivedBy,client:record.client,phone:record.phone,email:record.email,brand:record.brand,model:record.model,type:record.type,serial:record.serial,status:record.status,'analysis-date':record.analysisDate,pin:record.pin,complaint:record.complaint,'failure-frequency':record.failureFrequency,'prior-repair':record.priorRepair,impact:record.impact,'client-notes':record.clientNotes,'accessory-notes':record.accessoryNotes,'entry-condition':record.entryCondition,'video-links':(record.videoLinks||[]).join('\n'),'technical-notes':record.technicalNotes,diagnosis:record.diagnosis,cause:record.cause,'required-service':record.requiredService,'optional-service':record.optionalService,'general-condition':record.generalCondition,estimate:record.estimate,'estimated-time':record.estimatedTime,authorization:record.authorization,'authorization-notes':record.authorizationNotes,'test-result':record.testResult,'test-object':record.testObject,'test-notes':record.testNotes,'delivered-at':record.deliveredAt,'received-back-by':record.receivedBackBy,'receiver-doc':record.receiverDoc,'final-value':record.finalValue,payment:record.payment,warranty:record.warranty,'final-summary':record.finalSummary,'delivery-notes':record.deliveryNotes};
     Object.entries(values).forEach(([id,value])=>{const el=document.getElementById('maint-'+id);if(el)el.value=value??'';});updateMaintenanceModelSuggestions();maintenancePhotos=JSON.parse(JSON.stringify(record.photos||[]));maintenanceServices=JSON.parse(JSON.stringify(record.services||[]));applyMaintenanceFlags('issues',MAINT_ISSUES,record.issueFlags||[]);applyMaintenanceFlags('visual',MAINT_VISUAL,record.visualFlags||[]);applyMaintenanceChecks('accessories',record.accessories||[]);['electrical','mechanical','extrusion','software'].forEach(group=>applyMaintenanceChecks(group,record.checks?.[group]||[]));applyMaintenanceChecks('tests',record.testChecks||[]);renderMaintenancePhotos();renderMaintenanceServices();renderMaintenanceEvents(record);updateMobilePrimaryAction();document.getElementById('maint-editor').scrollIntoView({behavior:'smooth',block:'start'});
   }
   function renderMaintenanceList(){
     const list=document.getElementById('maint-list');if(!list)return;const query=(document.getElementById('maint-search').value||'').toLocaleLowerCase('pt-BR'),status=document.getElementById('maint-filter-status').value;
     const rows=MANUTENCOES.filter(r=>(!status||r.status===status)&&[r.id,r.client,r.brand,r.model,r.serial,r.complaint].join(' ').toLocaleLowerCase('pt-BR').includes(query)).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
-    list.innerHTML=`<h3 style="margin-top:0;">Registros (${rows.length})</h3>`+(rows.length?rows.map(r=>`<div class="maintenance-record"><div class="maintenance-record-head"><div><strong>${escapeHtml(r.id)} · ${escapeHtml([r.brand,r.model].filter(Boolean).join(' ')||'Equipamento a detalhar')}</strong><div class="hint">${escapeHtml(r.client||'Cliente não informado')} · Recebido em ${r.receivedAt?new Date(r.receivedAt).toLocaleString('pt-BR'):'data não informada'}</div><div style="margin-top:6px;">${escapeHtml(r.complaint||'Rascunho — problema ainda não informado')}</div></div><span class="maintenance-status">${escapeHtml(r.status||'Sem situação')}</span></div><div class="actions" style="margin-top:10px;"><button class="btn small" data-edit-maint="${r.id}" type="button">Abrir ficha</button><button class="btn secondary small" data-maint-pdf="physical" data-id="${r.id}" type="button">Recibo físico</button><button class="btn secondary small" data-maint-pdf="entry" data-id="${r.id}" type="button">PDF entrada</button><button class="btn secondary small" data-maint-pdf="final" data-id="${r.id}" type="button">PDF final</button><button class="btn secondary small" data-maint-pdf="complete" data-id="${r.id}" type="button">Dossiê</button>${r.status!=='Arquivado'?`<button class="btn secondary small" data-archive-maint="${r.id}" type="button">Arquivar</button>`:''}</div></div>`).join(''):'<div class="empty">Nenhuma ficha encontrada. Clique em “Nova ficha” para começar.</div>');
-    list.querySelectorAll('[data-edit-maint]').forEach(btn=>btn.addEventListener('click',()=>{const r=MANUTENCOES.find(x=>x.id===btn.dataset.editMaint);if(r)openMaintenance(r);}));list.querySelectorAll('[data-maint-pdf]').forEach(btn=>btn.addEventListener('click',()=>{const r=MANUTENCOES.find(x=>x.id===btn.dataset.id);if(r)generateMaintenancePdf(r,btn.dataset.maintPdf);}));list.querySelectorAll('[data-archive-maint]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Arquivar esta ficha? O registro e os PDFs continuarão disponíveis.'))return;const latest=await getJSON(MAINT_KEY,MANUTENCOES),now=new Date().toISOString(),next=latest.map(r=>r.id===btn.dataset.archiveMaint?{...r,status:'Arquivado',updatedAt:now,history:[...(r.history||[]),{at:now,label:'Ficha arquivada',status:'Arquivado'}]}:r);await setJSON(MAINT_KEY,next);MANUTENCOES=next;renderMaintenanceList();}));
+    list.innerHTML=`<h3 style="margin-top:0;">Registros (${rows.length})</h3>`+(rows.length?rows.map(r=>`<div class="maintenance-record"><div class="maintenance-record-head"><div><strong>${escapeHtml(r.id)} · ${escapeHtml([r.brand,r.model].filter(Boolean).join(' ')||'Equipamento a detalhar')}</strong><div class="hint">${escapeHtml(r.physicalReserved?'Ficha física reservada':r.client||'Cliente não informado')} · Recebido em ${r.receivedAt?new Date(r.receivedAt).toLocaleString('pt-BR'):'data não informada'}</div><div style="margin-top:6px;">${escapeHtml(r.physicalReserved?'Abra esta ficha ao usar a folha impressa.':r.complaint||'Rascunho — problema ainda não informado')}</div></div><span class="maintenance-status">${escapeHtml(r.status||'Sem situação')}</span></div><div class="actions" style="margin-top:10px;"><button class="btn small" data-edit-maint="${r.id}" type="button">Abrir ficha</button><button class="btn secondary small" data-maint-pdf="physical" data-id="${r.id}" type="button">Recibo físico</button><button class="btn secondary small" data-maint-pdf="entry" data-id="${r.id}" type="button">PDF entrada</button><button class="btn secondary small" data-maint-pdf="final" data-id="${r.id}" type="button">PDF final</button><button class="btn secondary small" data-maint-pdf="complete" data-id="${r.id}" type="button">Dossiê</button>${!r.physicalReserved&&r.status!=='Arquivado'?`<button class="btn secondary small" data-archive-maint="${r.id}" type="button">Arquivar</button>`:''}</div></div>`).join(''):'<div class="empty">Nenhuma ficha encontrada. Clique em “Nova ficha” para começar.</div>');
+    list.querySelectorAll('[data-edit-maint]').forEach(btn=>btn.addEventListener('click',()=>{const r=MANUTENCOES.find(x=>x.id===btn.dataset.editMaint);if(r)openMaintenance(r);}));list.querySelectorAll('[data-maint-pdf]').forEach(btn=>btn.addEventListener('click',()=>{const r=MANUTENCOES.find(x=>x.id===btn.dataset.id);if(r)generateMaintenancePdf(r,btn.dataset.maintPdf);}));list.querySelectorAll('[data-archive-maint]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Arquivar esta ficha? O registro e os PDFs continuarão disponíveis.'))return;try{await withMaintenanceWrite(async()=>{const latest=await getJSON(MAINT_KEY,MANUTENCOES),now=new Date().toISOString(),next=latest.map(r=>r.id===btn.dataset.archiveMaint?{...r,status:'Arquivado',updatedAt:now,history:[...(r.history||[]),{at:now,label:'Ficha arquivada',status:'Arquivado'}]}:r);await setJSON(MAINT_KEY,next);MANUTENCOES=next;renderMaintenanceList();});}catch(error){showToast(error.message||'Não foi possível arquivar.','error');}}));
   }
   document.getElementById('maint-new-btn').addEventListener('click',()=>{resetMaintenanceForm();document.getElementById('maint-editor').style.display='block';updateMobilePrimaryAction();document.getElementById('maint-client').focus();});
   document.getElementById('maint-cancel-btn').addEventListener('click',()=>{document.getElementById('maint-editor').style.display='none';editingMaintenanceId=null;updateMobilePrimaryAction();window.scrollTo({top:0,behavior:'smooth'});});
   document.getElementById('maint-search').addEventListener('input',renderMaintenanceList);document.getElementById('maint-filter-status').addEventListener('change',renderMaintenanceList);
   document.getElementById('maint-phone').addEventListener('input',e=>{e.target.value=formatPhoneBR(e.target.value);});
   document.getElementById('maint-brand').addEventListener('change',updateMaintenanceModelSuggestions);
-  async function persistMaintenanceForm(){
+  async function persistMaintenanceForm(){return withMaintenanceWrite(async()=>{
     const client=maintValue('client');
     if(!client){
       document.getElementById('maint-message').innerHTML='<div class="msg err">Informe ao menos o nome do cliente para identificar a ficha.</div>';
       document.getElementById('maint-client').focus();
       throw new Error('Informe ao menos o nome do cliente para identificar a ficha.');
     }
+    const target=editingMaintenanceId;
     const latest=await getJSON(MAINT_KEY,MANUTENCOES);
+    if(target!==editingMaintenanceId)throw new Error('A ficha em edição mudou. Tente salvar novamente.');
     MANUTENCOES=latest;
-    const existing=latest.find(r=>r.id===editingMaintenanceId)||null;
+    const existing=latest.find(r=>r.id===target)||null;
+    if(target&&!existing)throw new Error('Ficha não encontrada. Recarregue as manutenções.');
     const record=maintenanceRecordFromForm(existing||{});
+    if(existing?.physicalReserved)record.physicalReserved=false;
     const next=existing?latest.map(r=>r.id===existing.id?record:r):[record,...latest];
     await setJSON(MAINT_KEY,next);
     MANUTENCOES=next;
@@ -3479,7 +3484,7 @@
     renderMaintenanceEvents(record);
     renderMaintenanceList();
     return record;
-  }
+  });}
   document.getElementById('maint-save-btn').addEventListener('click',async()=>{
     const button=document.getElementById('maint-save-btn');button.disabled=true;
     try{
@@ -3531,63 +3536,140 @@
     if(/a1/.test(text))return 'A1 / A1 Mini';if(/p1|x1|h2/.test(text))return 'P1 / X1 / H2';
     if(/ender\s*[35]/.test(text))return 'Ender 3 / 5';if(/k[12]/.test(text))return 'K1 / K2';if(/\bcr\b/.test(text))return 'CR';return 'Outro';
   }
+  function drawMaintenancePhysicalPage(doc,record){
+    const number=record.id, blank=!record.client;
+    const font=(size,bold=false,gray=20)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(gray);};
+    const label=(value,x,y)=>{font(6.6,true,85);doc.text(value.toUpperCase(),x,y);};
+    const line=(x,y,w)=>{doc.setDrawColor(145);doc.setLineWidth(.22);doc.line(x,y,x+w,y);};
+    const fit=(value,w)=>{const t=String(value??'').replace(/\s+/g,' ').trim();if(doc.getTextWidth(t)<=w)return t;let n=t.length;while(n>0&&doc.getTextWidth(t.slice(0,n)+'...')>w)n--;return t.slice(0,n)+'...';};
+    const field=(name,value,x,y,w)=>{label(name,x,y);line(x,y+5,w);if(value){font(7.5);doc.text(fit(value,w-2),x+1,y+4);}};
+    const cut=(title,y)=>{doc.setLineDashPattern([2.2,1.7],0);line(14,y,182);doc.setLineDashPattern([],0);font(6.4,false,95);doc.text(title,105,y-2,{align:'center'});};
+    const badge=(top,h,sub)=>{doc.setDrawColor(20);doc.setLineWidth(.4);doc.roundedRect(155,top,41,h,2,2);font(14,true);doc.text(number,175.5,top+h*.59,{align:'center'});font(6.3,false,85);doc.text(sub,175.5,top+h-2,{align:'center'});};
+    const logo=(x,y,size)=>{try{doc.addImage(LOGO_B64,'JPEG',x,y,size,size);}catch(e){}};
+    const date=record.receivedAt?new Date(record.receivedAt):null;
+    const validDate=date&&!isNaN(date.getTime());
+    const day=validDate?date.toLocaleDateString('pt-BR'):'',hour=validDate?date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+    const brand=record.brand||'', model=record.model||'', serial=record.serial||'';
+    const items=Array.isArray(record.accessories)?record.accessories:[];
+    logo(14,10,22);font(17,true);doc.text('HEITOR LAB',41,15);
+    font(10,true);doc.text('FICHA DE RECEBIMENTO PARA MANUTENÇÃO',41,22);
+    font(7,false,90);doc.text('Impressoras 3D FDM (filamento)',41,27);
+    doc.text(fit(`${EMPRESA.cnpj||'65.582.951/0001-61'}  |  ${EMPRESA.telefone||'(34) 99941-6973'}  |  ${EMPRESA.cidade||'Uberaba/MG'}`,110),41,31);
+    badge(9,22,'Via da assistência');font(6.4,true,85);doc.text('ORDEM DE SERVIÇO',175.5,14,{align:'center'});
+    maintenancePhysicalSection(doc,35,'01  Identificação do recebimento');
+    field('Data',day,14,46,38);field('Hora',hour,57,46,28);field('Recebido por',record.receivedBy,90,46,106);
+    field('Cliente / responsável',record.client,14,55,111);field('Telefone',record.phone,130,55,66);
+    maintenancePhysicalSection(doc,65,'02  Equipamento recebido');
+    const brands=['Bambu Lab','Creality','Anycubic','Elegoo','Sovol','Outra'];
+    label('Fabricante',14,79);
+    maintenancePhysicalChecksRow(doc,brands,b=>!!brand&&(brand===b||(b==='Outra'&&!brands.includes(brand))),79,39);
+    label('Família / modelo',14,85);
+    maintenancePhysicalChecksRow(doc,['A1 / A1 Mini','P1 / X1 / H2','Ender 3 / 5','K1 / K2','CR','Outro'],v=>!!model&&maintenanceModelFamily(model)===v,85,45);
+    field('Modelo exato',brand&&(!brands.includes(brand)||brand==='Outra')?[brand,model].join(' '):model,14,92,112);
+    field('Nº de série',serial,131,92,65);
+    label('Acessórios entregues com o equipamento',14,103);
+    font(6.5,false,85);doc.text('S = Sim  |  N = Não  |  NS = Não se enquadra',196,103,{align:'right'});
+    const common=[['Cabo de força','Cabo de energia/fonte'],['Fonte','Fonte externa'],['Suporte de filamento','Suporte de filamento'],['Mesa / placa','Mesa ou placa de impressão'],['Cartão de memória','Cartão de memória'],['Filamento','Bobina de filamento'],['Ferramentas','Caixa de ferramentas'],['Outros',null]];
+    common.forEach(([name,key],i)=>{
+      const x=14+182/8*(i+.5);
+      const status=key?items.find(v=>v.name===key)?.status:items.some(v=>v.status==='Sim'&&!common.some(pair=>pair[1]===v.name))?'Sim':'';
+      font(6,true);doc.text(name,x,109,{align:'center'});
+      [['S','Sim'],['N','Não'],['NS','Não se aplica']].forEach(([short,value],j)=>{
+        const bx=x-10+j*6.8;doc.setDrawColor(20);doc.setLineWidth(.22);doc.rect(bx,112,2.5,2.5);
+        if(status===value){font(6,true);doc.text('X',bx+.45,114.05);}
+        font(5.8);doc.text(short,bx+2.9,114);
+      });
+    });
+    const extras=items.filter(v=>v.status==='Sim'&&!common.some(pair=>pair[1]===v.name)).map(v=>v.name).join(', ');
+    field('Detalhes, quantidade e estado dos acessórios',[extras,record.accessoryNotes].filter(Boolean).join(' | '),14,121,182);
+    maintenancePhysicalSection(doc,132,'03  Relato do cliente');
+    doc.setDrawColor(150);doc.roundedRect(14,143,182,19,2,2);label('Defeito informado / serviço solicitado',17,148);
+    line(17,154,176);line(17,159,176);
+    if(record.complaint){font(7.5);const rows=doc.splitTextToSize(String(record.complaint).replace(/\s+/g,' '),175);doc.text(rows[0],18,153);if(rows[1])doc.text(fit(rows.slice(1).join(' '),175),18,158);}
+    maintenancePhysicalSection(doc,165,'04  Conferência visual na entrada');
+    doc.setFillColor(244);doc.setDrawColor(225);doc.roundedRect(14,176,182,17,2,2,'FD');
+    const visual=record.visualFlags||[];
+    label('Estado aparente',17,182);
+    maintenancePhysicalChecksRow(doc,['Sem avaria visível','Com avaria','Não conferido'],v=>v==='Com avaria'?visual.some(f=>f!=='Sem avarias aparentes'):v==='Sem avaria visível'?visual.includes('Sem avarias aparentes')&&!visual.some(f=>f!=='Sem avarias aparentes'):!blank&&!visual.length,182,53);
+    label('Teste ao receber',17,189.5);
+    maintenancePhysicalChecksRow(doc,['Liga','Não liga','Não testado'],()=>false,189.5,53);
+    field('Avarias, peças soltas, sujeira ou observações visuais',record.entryCondition,14,197,182);
+    maintenancePhysicalSection(doc,207,'05  Ciência e assinaturas');
+    font(6.6);doc.text(doc.splitTextToSize('Declaro que as informações acima correspondem ao equipamento e aos acessórios entregues. Autorizo a avaliação técnica, ficando eventual reparo condicionado à aprovação prévia do orçamento. Defeitos adicionais poderão ser identificados durante o diagnóstico.',178),15,218);
+    field('Assinatura do cliente / responsável','',14,226,81);field('Assinatura de quem recebeu','',105,226,91);
+    cut('DESTAQUE E FIXE NA IMPRESSORA',238);
+    label('Heitor Lab | Identificação da impressora',14,242.5);font(9,true);doc.text('FICHA ' + number,196,242.5,{align:'right'});
+    field('Marca / modelo',[brand,model].filter(Boolean).join(' '),14,246.5,103);field('Nº de série',serial,123,246.5,73);
+    cut('DESTAQUE E ENTREGUE AO CLIENTE',255);
+    logo(14,257.5,10);font(10,true);doc.text('PROTOCOLO DE RECEBIMENTO',28,261.5);
+    font(6.2,false,85);doc.text(fit(`Heitor Lab  |  ${EMPRESA.telefone||'(34) 99941-6973'}  |  ${EMPRESA.cidade||'Uberaba/MG'}`,121),28,265);
+    badge(257,11,'Via do cliente');
+    field('Cliente',record.client,14,271,84);field('Data',day,103,271,38);field('Hora',hour,146,271,50);
+    field('Marca',brand,14,278.5,51);field('Modelo',model,70,278.5,66);field('Nº de série',serial,141,278.5,55);
+    field('Acessórios entregues',items.filter(v=>v.status==='Sim').map(v=>v.name).join(', '),14,286,112);
+    field('Assinatura de quem recebeu','',136,286,60);
+    font(6,false,85);doc.text('Guarde este protocolo. O reparo depende de diagnóstico e aprovação do orçamento.',105,294,{align:'center'});
+  }
+  function buildMaintenancePhysicalPdf(records){
+    const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+    doc.setProperties({title:'Recibo físico de manutenção - Heitor Lab',author:EMPRESA.nome||'Heitor Lab'});
+    records.forEach((record,index)=>{if(index)doc.addPage('a4');drawMaintenancePhysicalPage(doc,record);});
+    return doc;
+  }
   function generateMaintenancePhysicalReceipt(record){
     if(!record?.id){showToast('Salve a ficha para reservar o número de controle.','error');return;}
-    const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),number=record.id;
-    doc.setProperties({title:`Recibo físico de manutenção ${number}`,subject:'Recebimento de impressora 3D FDM',author:EMPRESA.nome||'Heitor Lab'});
-    try{doc.addImage(LOGO_B64,'JPEG',14,9,22,22);}catch(e){}
-    doc.setTextColor(15,15,15);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('HEITOR LAB',41,16);
-    doc.setFontSize(10);doc.text('FICHA DE RECEBIMENTO PARA MANUTENÇÃO',41,22);
-    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(95,95,95);doc.text('Impressoras 3D FDM e equipamentos de filamento',41,27);
-    doc.text(`${EMPRESA.cnpj||'65.582.951/0001-61'}  |  ${EMPRESA.telefone||'(34) 99941-6973'}  |  ${EMPRESA.cidade||'Uberaba/MG'}`,41,31);
-    doc.setDrawColor(20,20,20);doc.setLineWidth(.5);doc.roundedRect(154,9,42,23,2,2);
-    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(90,90,90);doc.text('ORDEM DE SERVIÇO',175,15,{align:'center'});
-    doc.setFontSize(14);doc.setTextColor(15,15,15);doc.text(number,175,23,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(100,100,100);doc.text('Via da assistência',175,28,{align:'center'});
-
-    let y=38;y=maintenancePhysicalSection(doc,y,'01  Identificação do recebimento');
-    const received=record.receivedAt?new Date(record.receivedAt):null;
-    maintenancePhysicalField(doc,'Data',received?received.toLocaleDateString('pt-BR'):'',14,y,36);
-    maintenancePhysicalField(doc,'Hora',received?received.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'',55,y,28);
-    maintenancePhysicalField(doc,'Recebido por',record.receivedBy||'',88,y,108);y+=12;
-    maintenancePhysicalField(doc,'Cliente / responsável',record.client||'',14,y,112);maintenancePhysicalField(doc,'Telefone',record.phone||'',131,y,65);y+=12;
-
-    y=maintenancePhysicalSection(doc,y,'02  Impressora FDM recebida');
-    doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(95,95,95);doc.text('FABRICANTE',14,y);
-    maintenancePhysicalChecksRow(doc,['Bambu Lab','Creality','Anycubic','Elegoo','Sovol','Outra'],label=>label==='Outra'?!['Bambu Lab','Creality','Anycubic','Elegoo','Sovol'].includes(record.brand):record.brand===label,y,38);y+=7;
-    doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(95,95,95);doc.text('FAMÍLIA',14,y);
-    const family=maintenanceModelFamily(record.model);maintenancePhysicalChecksRow(doc,['A1 / A1 Mini','P1 / X1 / H2','Ender 3 / 5','K1 / K2','CR','Outro'],label=>family===label,y,32);y+=8;
-    maintenancePhysicalField(doc,'Modelo exato',record.model||'',14,y,112);maintenancePhysicalField(doc,'Número de série',record.serial||'',131,y,65);y+=12;
-    const receivedItems=(record.accessories||[]).filter(item=>item.status==='Sim').map(item=>item.name);
-    doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(95,95,95);doc.text('ACESSÓRIOS RECEBIDOS',14,y);
-    const accessoryText=[receivedItems.join(', ')||'Nenhum acessório marcado como recebido.',record.accessoryNotes||''].filter(Boolean).join(' Observações: ');
-    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(20,20,20);doc.text(doc.splitTextToSize(accessoryText,142),54,y);y+=11;
-
-    y=maintenancePhysicalSection(doc,y,'03  Relato do cliente');
-    doc.setDrawColor(155,155,155);doc.roundedRect(14,y,182,23,2,2);doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(95,95,95);doc.text('DEFEITO INFORMADO / SERVIÇO SOLICITADO',18,y+5);
-    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(20,20,20);doc.text(doc.splitTextToSize(record.complaint||'',174),18,y+10);y+=29;
-
-    y=maintenancePhysicalSection(doc,y,'04  Conferência visual na entrada');
-    doc.setFillColor(245,245,245);doc.setDrawColor(225,225,225);doc.roundedRect(14,y,182,18,2,2,'FD');
-    const visual=record.visualFlags||[];doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(95,95,95);doc.text('ESTADO APARENTE',18,y+6);
-    maintenancePhysicalChecksRow(doc,['Sem avaria visível','Com avaria','Não conferido'],label=>label==='Sem avaria visível'?visual.includes('Sem avarias aparentes'):label==='Com avaria'?visual.some(v=>v!=='Sem avarias aparentes'):visual.length===0,y+6,62);
-    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(40,40,40);doc.text(doc.splitTextToSize(record.entryCondition||'Sem observações adicionais registradas.',174),18,y+13);y+=24;
-
-    y=maintenancePhysicalSection(doc,y,'05  Ciência e assinaturas');
-    const notice='Declaro que os dados acima correspondem à impressora e aos acessórios entregues. Autorizo a avaliação técnica, ficando qualquer reparo condicionado à aprovação prévia do orçamento.';
-    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(30,30,30);doc.text(doc.splitTextToSize(notice,180),15,y);y+=13;
-    maintenancePhysicalField(doc,'Assinatura do cliente / responsável','',14,y,82);maintenancePhysicalField(doc,'Assinatura de quem recebeu','',106,y,90);
-
-    const cutY=238;doc.setDrawColor(110,110,110);doc.setLineDashPattern([2,2],0);doc.line(14,cutY,196,cutY);doc.setLineDashPattern([],0);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(100,100,100);doc.text('DESTAQUE E ENTREGUE AO CLIENTE',105,cutY-2,{align:'center'});
-    try{doc.addImage(LOGO_B64,'JPEG',14,244,16,16);}catch(e){}
-    doc.setTextColor(15,15,15);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('PROTOCOLO DE RECEBIMENTO',35,251);
-    doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(95,95,95);doc.text(`Heitor Lab  |  ${EMPRESA.telefone||'(34) 99941-6973'}  |  ${EMPRESA.cidade||'Uberaba/MG'}`,35,256);
-    doc.setDrawColor(20,20,20);doc.roundedRect(154,243,42,19,2,2);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(15,15,15);doc.text(number,175,252,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(100,100,100);doc.text('Via do cliente',175,258,{align:'center'});
-    maintenancePhysicalField(doc,'Cliente',record.client||'',14,267,88);maintenancePhysicalField(doc,'Data',received?received.toLocaleDateString('pt-BR'):'',107,267,41);maintenancePhysicalField(doc,'Hora',received?received.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'',153,267,43);
-    maintenancePhysicalField(doc,'Impressora',[record.brand,record.model].filter(Boolean).join(' '),14,279,115);maintenancePhysicalField(doc,'Número de série',record.serial||'',134,279,62);
-    maintenancePhysicalField(doc,'Acessórios',receivedItems.join(', '),14,290,105);maintenancePhysicalField(doc,'Assinatura de quem recebeu','',124,290,72);
-    doc.setFont('helvetica','normal');doc.setFontSize(5.8);doc.setTextColor(100,100,100);doc.text('Guarde este protocolo para identificação da impressora. O reparo dependerá de diagnóstico e autorização do orçamento.',105,294.5,{align:'center',maxWidth:180});
-    doc.save(`${number}_recibo_fisico_manutencao.pdf`);
+    buildMaintenancePhysicalPdf([record]).save(`${record.id}_recibo_fisico_manutencao.pdf`);
   }
+  async function withMaintenanceWrite(action){
+    if(withMaintenanceWrite.busy)throw new Error('Aguarde a operação de manutenção em andamento.');
+    withMaintenanceWrite.busy=true;
+    try{return await action();}finally{withMaintenanceWrite.busy=false;}
+  }
+  function makeMaintenancePhysicalBatch(latest,now){
+    const start=Number(nextSeqId(latest,'MAN').slice(4));
+    const first='MAN-'+String(start).padStart(3,'0');
+    return Array.from({length:10},(_,i)=>({
+      id:'MAN-'+String(start+i).padStart(3,'0'),physicalBatch:first,physicalReserved:true,
+      type:'Impressora 3D FDM (filamento)',status:'Aguardando análise',createdAt:now,updatedAt:now,
+      history:[{at:now,label:'Número reservado para ficha física',status:'Aguardando análise'}]
+    }));
+  }
+  function saveMaintenancePhysicalBatch(doc,records){
+    doc.save(`fichas_fisicas_${records[0].id}_a_${records.at(-1).id}.pdf`);
+  }
+  document.getElementById('maint-physical-batch').addEventListener('click',async e=>{
+    const button=e.currentTarget,message=document.getElementById('maint-batch-message');
+    button.disabled=true;
+    try{
+      await withMaintenanceWrite(async()=>{
+        const latest=await getJSON(MAINT_KEY,MANUTENCOES);
+        const records=makeMaintenancePhysicalBatch(latest,new Date().toISOString());
+        const doc=buildMaintenancePhysicalPdf(records);
+        const next=[...records,...latest];
+        await setJSON(MAINT_KEY,next);
+        MANUTENCOES=next;renderMaintenanceList();
+        message.textContent=`Reservadas: ${records[0].id} a ${records.at(-1).id}. Para usar uma folha, pesquise seu número e abra a ficha reservada.`;
+        saveMaintenancePhysicalBatch(doc,records);
+      });
+    }catch(error){message.textContent=error.message||'Não foi possível gerar o lote.';}
+    finally{button.disabled=false;}
+  });
+  document.getElementById('maint-physical-reprint').addEventListener('click',async e=>{
+    const button=e.currentTarget,message=document.getElementById('maint-batch-message');button.disabled=true;
+    try{
+      await withMaintenanceWrite(async()=>{
+        const latest=await getJSON(MAINT_KEY,MANUTENCOES);
+        const group=latest.filter(r=>r.physicalBatch).sort((a,b)=>Number(b.physicalBatch.slice(4))-Number(a.physicalBatch.slice(4)))[0]?.physicalBatch;
+        if(!group){message.textContent='Nenhum lote foi gerado ainda.';return;}
+        const records=latest.filter(r=>r.physicalBatch===group).sort((a,b)=>Number(a.id.slice(4))-Number(b.id.slice(4))).map(r=>({id:r.id}));
+        if(records.length!==10)throw new Error('O último lote está incompleto e não pode ser reimpresso.');
+        saveMaintenancePhysicalBatch(buildMaintenancePhysicalPdf(records),records);
+        message.textContent=`Reimpressão: ${records[0].id} a ${records.at(-1).id}. Nenhum número novo foi reservado.`;
+      });
+    }catch(error){message.textContent=error.message||'Não foi possível reimprimir o lote.';}
+    finally{button.disabled=false;}
+  });
+
   function generateMaintenancePdf(record,type='entry'){
     if(type==='physical'){generateMaintenancePhysicalReceipt(record);return;}
     if(!record.client){showToast('Informe ao menos o nome do cliente antes de gerar o documento.','error');document.getElementById('maint-client')?.focus();return;}
