@@ -797,10 +797,20 @@
               <div class="field"><label for="standalone-receipt-date">Data do recebimento</label><input id="standalone-receipt-date" type="date" required></div>
             </div>
             <div class="row" id="standalone-receipt-other-row" style="display:none;" hidden><div class="field"><label for="standalone-receipt-other">Qual forma de pagamento?</label><input id="standalone-receipt-other" maxlength="60" disabled></div></div>
-            <div class="row">
-              <div class="field"><label for="standalone-receipt-description">Produto ou descrição da venda (opcional)</label><input id="standalone-receipt-description" maxlength="140" placeholder="Ex.: duas vasilhas personalizadas"></div>
+            <h3>Produtos e serviços</h3>
+            <p class="hint">Informe o produto e a quantidade de cada item. Se não precisar discriminar a venda, deixe a lista em branco.</p>
+            <div id="standalone-receipt-items"></div>
+            <template id="standalone-receipt-item-template">
+              <div class="row" data-receipt-item>
+                <div class="field" style="flex:3;min-width:0;"><label data-item-name-label>Produto ou serviço</label><input data-item-name maxlength="140" placeholder="Ex.: Vasilha personalizada"></div>
+                <div class="field" style="flex:1;min-width:85px;"><label data-item-qty-label>Quantidade</label><input data-item-qty type="number" min="1" max="999999" step="1" value="1"></div>
+                <div class="actions" style="align-self:end;"><button class="btn secondary small" type="button" data-remove-item>Remover item</button></div>
+              </div>
+            </template>
+            <div class="actions" style="margin:12px 0;">
+              <button class="btn secondary" type="button" id="standalone-receipt-add-item">Adicionar item</button>
+              <button class="btn" type="submit">Baixar recibo em PDF</button>
             </div>
-            <button class="btn" type="submit">Baixar recibo em PDF</button>
             <p id="standalone-receipt-message" class="hint" role="status"></p>
           </form>
         </details>
@@ -3369,6 +3379,38 @@
   const standaloneReceiptById=part=>document.getElementById('standalone-receipt-'+part);
   const standaloneReceiptPanel=standaloneReceiptById('panel'),standaloneReceiptForm=standaloneReceiptById('form');
   const standaloneReceiptMethod=standaloneReceiptById('method'),standaloneReceiptOther=standaloneReceiptById('other');
+  const standaloneReceiptItems=standaloneReceiptById('items');
+  let standaloneReceiptItemSeq=0;
+  function addStandaloneReceiptItem(focus=false){
+    const row=standaloneReceiptById('item-template').content.firstElementChild.cloneNode(true);
+    const input=row.querySelector('[data-item-name]'),qty=row.querySelector('[data-item-qty]');
+    const index=++standaloneReceiptItemSeq;
+    input.id='standalone-item-name-'+index;
+    qty.id='standalone-item-qty-'+index;
+    row.querySelector('[data-item-name-label]').htmlFor=input.id;
+    row.querySelector('[data-item-qty-label]').htmlFor=qty.id;
+    row.querySelector('[data-remove-item]').addEventListener('click',()=>{
+      row.remove();
+      if(!standaloneReceiptItems.children.length)addStandaloneReceiptItem(true);
+      else standaloneReceiptById('add-item').focus();
+    });
+    standaloneReceiptItems.appendChild(row);
+    if(focus)input.focus();
+  }
+  function readStandaloneReceiptItems(rows){
+    const items=[];
+    for(const row of rows){
+      const input=row.querySelector('[data-item-name]'),quantity=row.querySelector('[data-item-qty]');
+      const desc=input.value.trim(),qty=Number(quantity.value);
+      if(!desc&&rows.length===1&&(quantity.value===''||qty===1))continue;
+      if(!desc){input.focus();throw new Error('Informe o produto ou serviço, ou remova a linha em branco.');}
+      if(!Number.isInteger(qty)||qty<1||qty>999999){quantity.focus();throw new Error('Informe uma quantidade inteira de 1 a 999.999 para cada item.');}
+      items.push({desc,qty,unit:'un.'});
+    }
+    return items;
+  }
+  standaloneReceiptById('add-item').addEventListener('click',()=>addStandaloneReceiptItem(true));
+  addStandaloneReceiptItem();
   standaloneReceiptPanel.addEventListener('toggle',()=>{
     const date=standaloneReceiptById('date');
     if(standaloneReceiptPanel.open&&!date.value)date.value=todayISO();
@@ -3383,14 +3425,15 @@
     event.preventDefault();
     const name=standaloneReceiptById('name').value.trim(),amount=parseStandaloneReceiptAmount(standaloneReceiptById('amount').value);
     const method=standaloneReceiptMethod.value==='Outra'?standaloneReceiptOther.value.trim():standaloneReceiptMethod.value;
-    const date=standaloneReceiptById('date').value,description=standaloneReceiptById('description').value.trim();
+    const date=standaloneReceiptById('date').value;
     const message=standaloneReceiptById('message');
     if(!name||!Number.isFinite(amount)||!method||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))){
       message.textContent='Confira o nome, o valor recebido, a data e a forma de pagamento.';return;
     }
     try{
       const id='AV-'+date.replace(/-/g,'')+'-'+Date.now().toString(36).toUpperCase()+'-'+crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4,'0').toUpperCase();
-      gerarPdfReciboVenda({clientName:name,items:[{desc:description||'Venda de produtos',qty:'—',unit:' '}]},{id,amount,method,date});
+      const items=readStandaloneReceiptItems(Array.from(standaloneReceiptItems.children));
+      gerarPdfReciboVenda({clientName:name,items:items.length?items:[{desc:'Venda de produtos',qty:'—',unit:' '}]},{id,amount,method,date});
       message.textContent='PDF gerado. Nenhum lançamento foi criado.';
     }catch(error){message.textContent='Não foi possível gerar o PDF: '+(error.message||'erro desconhecido');}
   });
