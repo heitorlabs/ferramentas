@@ -3300,12 +3300,69 @@
     const sales=entries.filter(r=>(r.category||'Venda')==='Venda'),gross=sales.reduce((s,r)=>s+Number(r.value||0),0),income=entries.reduce((s,r)=>s+receiptNet(r),0),known=sales.filter(r=>r.cost!==null&&r.cost!==undefined&&r.cost!==''),profit=known.reduce((s,r)=>s+receiptNet(r)-Number(r.cost||0),0),expenses=exits.reduce((s,r)=>s+Number(r.value||0),0),pendingTotal=pending.reduce((s,r)=>s+Number(r.value||0),0);
     document.getElementById('rec-kpis').innerHTML=`<div class="finance-kpi"><span class="label">Vendas brutas no mês</span><strong>${fmtMoney(gross)}</strong><small>antes de taxas e descontos</small></div><div class="finance-kpi green"><span class="label">Entrou líquido</span><strong>${fmtMoney(income)}</strong><small>todas as entradas após taxas</small></div><div class="finance-kpi green"><span class="label">Lucro apurado</span><strong>${known.length?fmtMoney(profit):'—'}</strong><small>${known.length} de ${sales.length} venda${sales.length===1?'':'s'} com custo informado</small></div><div class="finance-kpi coral"><span class="label">Saídas no mês</span><strong>${fmtMoney(expenses)}</strong><small>${exits.length} paga${exits.length===1?'':'s'}</small></div><div class="finance-kpi"><span class="label">Saldo de caixa</span><strong style="color:${income-expenses<0?'var(--red)':'var(--green)'};">${fmtMoney(income-expenses)}</strong><small>líquido recebido menos saídas</small></div><div class="finance-kpi"><span class="label">Pendentes</span><strong>${fmtMoney(pendingTotal)}</strong><small>${pending.length} lançamento${pending.length===1?'':'s'}</small></div>`;
   }
+  function gerarPdfReciboVenda(orc,receipt){
+  if(!window.jspdf?.jsPDF)throw new Error('Gerador de PDF indisponível');
+  const {jsPDF}=window.jspdf,doc=new jsPDF(),width=doc.internal.pageSize.getWidth(),height=doc.internal.pageSize.getHeight(),margin=15;
+  const company={...EMPRESA,...(orc.companySnapshot||{})};
+  const name=company.nome||'Heitor Lab',cnpj=company.cnpj||'Não informado',code=receipt.id,reference=receipt.reference;
+  doc.setFillColor(13,12,16);doc.rect(0,0,width,42,'F');
+  doc.setFillColor(96,69,176);doc.rect(0,40,width,2,'F');
+  try{doc.addImage(LOGO_B64,'JPEG',margin,7,27,27);}catch(e){}
+  doc.setFont('helvetica','bold');doc.setTextColor(255);doc.setFontSize(16);doc.text('RECIBO DE PAGAMENTO',47,15);
+  doc.setFontSize(9);doc.text(String(name),47,23);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('CNPJ: '+cnpj,47,29);doc.text('Recibo: '+code,47,35);
+  let y=54;
+  function text(label,value){doc.setTextColor(103,98,109);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(label,margin,y);doc.setTextColor(30,28,34);doc.setFont('helvetica','bold');const lines=doc.splitTextToSize(String(value||'—'),width-75);doc.text(lines,margin+50,y);y+=Math.max(8,lines.length*5);}
+  text('Cliente:',orc.clientName);
+  if(orc.clientDoc)text('CPF/CNPJ:',orc.clientDoc);
+  if(reference)text('Referência:',reference);text('Data do pagamento:',fmtDate(receipt.date));
+  y+=5;
+  const rows=(orc.items||[]).map(it=>[String(it.desc||it.name||it.description||it.productName||it.title||'Produto / serviço'),String(it.qty||1)+' '+String(it.unit||'un.')]);
+  if(rows.length&&typeof doc.autoTable==='function'){
+    doc.autoTable({startY:y,head:[['PRODUTO / SERVIÇO','QUANTIDADE']],body:rows,margin:{left:margin,right:margin,bottom:70},theme:'plain',headStyles:{fillColor:[30,28,34],textColor:255,fontSize:8},styles:{fontSize:8,cellPadding:3.5,lineWidth:{bottom:.15},lineColor:[224,220,228]},columnStyles:{1:{cellWidth:37,halign:'center'}}});
+    y=doc.lastAutoTable.finalY+10;
+  }
+  if(y>height-93){doc.addPage();y=25;}
+  text('Forma de pagamento:',receipt.method);
+  text('Valor recebido:',fmtMoney(receipt.amount));
+  y+=8;
+  const declaration='Declaro, para os devidos fins, que recebi do cliente acima identificado a importância de '+fmtMoney(receipt.amount)+', referente aos produtos e/ou serviços identificados neste recibo, conforme a forma de pagamento e a data informadas. Este recibo comprova somente o valor aqui registrado.';
+  doc.setFont('helvetica','normal');doc.setTextColor(30,28,34);doc.setFontSize(9);
+  const lines=doc.splitTextToSize(declaration,width-2*margin);
+  if(y+lines.length*5+43>height-15){doc.addPage();y=25;}
+  doc.text(lines,margin,y);y+=lines.length*5+22;
+  doc.setDrawColor(103,98,109);doc.line(margin+25,y,width-margin-25,y);
+  doc.setFontSize(8);doc.text(String(name)+' · CNPJ '+cnpj,width/2,y+6,{align:'center'});
+  doc.text('Assinatura do responsável',width/2,y+12,{align:'center'});
+  const count=doc.internal.getNumberOfPages();
+  for(let p=1;p<=count;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(103,98,109);doc.text('Recibo '+code+' · Documento não fiscal',margin,height-8);}
+  const safeClient=String(orc.clientName||'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,60);
+  doc.save('Recibo_'+String(code).replace(/[^a-zA-Z0-9_-]+/g,'_')+'_'+safeClient+'.pdf');
+}
+  function canIssueSalesReceipt(r){
+    return transactionType(r)==='Entrada'&&isConfirmed(r)&&(r.category||'Venda')==='Venda'&&Number.isFinite(Number(r.value))&&Number(r.value)>0;
+  }
+  function issueSalesReceipt(r){
+    if(!r||!canIssueSalesReceipt(r))return;
+    const order=PEDIDOS.find(p=>p.id===(r.orderId||r.sourceOrderId));
+    const quote=order?.orcamentoId?ORCAMENTOS.find(o=>o.id===order.orcamentoId):null;
+    const client=String(r.client||order?.client||quote?.clientName||'').trim();
+    const method=String(r.payment||'').trim(),date=String(r.date||'');
+    if(!client||!method||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))){
+      alert('Edite o lançamento para informar o cliente, a forma de pagamento e a data do recebimento.');return;
+    }
+    const items=quote?.items?.length?quote.items:[{desc:r.description||order?.desc||'Venda de produtos',qty:r.productQty||1}];
+    const reference=[order?.id||r.orderId||r.sourceOrderId,quote?'Orçamento '+quoteDisplayCode(quote):''].filter(Boolean).join(' · ');
+    try{gerarPdfReciboVenda({clientName:client,clientDoc:quote&&clientKey(client)===clientKey(quote.clientName)?quote.clientDoc:'',companySnapshot:quote?.companySnapshot,items},{id:r.id,amount:Number(r.value),method,date,reference});}
+    catch(error){alert('Não foi possível gerar o recibo: '+(error.message||'erro desconhecido'));}
+  }
   function renderReceiptMonths(){
     const rows=filteredReceipts().slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
     const current=monthKey(todayISO()), groups=new Map([[current,[]]]); rows.forEach(r=>{const k=monthKey(r.date);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
     const keys=[current,...[...groups.keys()].filter(k=>k!==current).sort((a,b)=>b.localeCompare(a))];
-    document.getElementById('rec-months').innerHTML=keys.map(key=>{const items=groups.get(key),entries=items.filter(r=>transactionType(r)==='Entrada'&&isConfirmed(r)),exits=items.filter(r=>transactionType(r)==='Saída'&&isConfirmed(r)),sales=entries.filter(r=>(r.category||'Venda')==='Venda'),gross=sales.reduce((s,r)=>s+Number(r.value||0),0),income=entries.reduce((s,r)=>s+receiptNet(r),0),known=sales.filter(r=>r.cost!==null&&r.cost!==undefined&&r.cost!==''),profit=known.reduce((s,r)=>s+receiptNet(r)-Number(r.cost||0),0),expenses=exits.reduce((s,r)=>s+Number(r.value||0),0),pending=items.filter(r=>r.status==='Pendente').reduce((s,r)=>s+Number(r.value||0),0);return `<div class="month-group"><div class="month-head"><h3>${monthLabel(key)}${key===current?' · mês atual':''}</h3><div class="month-totals"><span>Bruto: <strong>${fmtMoney(gross)}</strong></span><span>Entrou líquido: <strong style="color:var(--green);">${fmtMoney(income)}</strong></span><span>Lucro apurado: <strong>${known.length?fmtMoney(profit):'—'}</strong></span><span>Saídas: <strong style="color:var(--red);">${fmtMoney(expenses)}</strong></span><span>Saldo: <strong>${fmtMoney(income-expenses)}</strong></span>${pending?`<span>Pendente: <strong style="color:var(--coral);">${fmtMoney(pending)}</strong></span>`:''}</div></div>${items.length?items.map(r=>{const type=transactionType(r),exit=type==='Saída',category=r.category||(exit?'Outros':'Venda');return `<div class="receipt-row"><span>${fmtDate(r.date)}</span><div class="receipt-main"><strong><span class="tag ${exit?'cancelado':'pago'}">${type}</span> ${escapeHtml(r.client||(exit?'Despesa avulsa':'Venda avulsa'))}</strong><small>${escapeHtml(category)} · ${escapeHtml(r.description||r.orderId||r.id)}${r.deliveryDate?' · entrega '+fmtDate(r.deliveryDate):''}</small></div><span class="mobile-hide">${escapeHtml(r.channel||'—')}<br><small style="color:var(--muted);">${escapeHtml(r.payment||'—')}</small></span><span class="tag ${isConfirmed(r)?'pago':r.status==='Pendente'?'pendente':'producao'} mobile-hide">${escapeHtml(r.status)}</span><div><div class="receipt-value" style="color:${exit?'var(--red)':'var(--green)'};">${exit?'−':'+'} ${fmtMoney(exit?r.value:receiptNet(r))}</div>${!exit?`<div class="receipt-net">bruto ${fmtMoney(r.value)}${Number(r.fee)>0?' · taxa '+fmtMoney(r.fee):''}${r.cost!==null&&r.cost!==undefined?' · lucro '+fmtMoney(receiptNet(r)-Number(r.cost||0)):''}</div>`:''}</div><div class="actions">${r.status==='Pendente'?`<button data-confirm-rec="${r.id}">Confirmar</button>`:''}<button data-edit-rec="${r.id}">Editar</button><button data-del-rec="${r.id}">Remover</button></div></div>`;}).join(''):'<div class="empty">Nenhum lançamento neste mês.</div>'}</div>`;}).join('');
+    document.getElementById('rec-months').innerHTML=keys.map(key=>{const items=groups.get(key),entries=items.filter(r=>transactionType(r)==='Entrada'&&isConfirmed(r)),exits=items.filter(r=>transactionType(r)==='Saída'&&isConfirmed(r)),sales=entries.filter(r=>(r.category||'Venda')==='Venda'),gross=sales.reduce((s,r)=>s+Number(r.value||0),0),income=entries.reduce((s,r)=>s+receiptNet(r),0),known=sales.filter(r=>r.cost!==null&&r.cost!==undefined&&r.cost!==''),profit=known.reduce((s,r)=>s+receiptNet(r)-Number(r.cost||0),0),expenses=exits.reduce((s,r)=>s+Number(r.value||0),0),pending=items.filter(r=>r.status==='Pendente').reduce((s,r)=>s+Number(r.value||0),0);return `<div class="month-group"><div class="month-head"><h3>${monthLabel(key)}${key===current?' · mês atual':''}</h3><div class="month-totals"><span>Bruto: <strong>${fmtMoney(gross)}</strong></span><span>Entrou líquido: <strong style="color:var(--green);">${fmtMoney(income)}</strong></span><span>Lucro apurado: <strong>${known.length?fmtMoney(profit):'—'}</strong></span><span>Saídas: <strong style="color:var(--red);">${fmtMoney(expenses)}</strong></span><span>Saldo: <strong>${fmtMoney(income-expenses)}</strong></span>${pending?`<span>Pendente: <strong style="color:var(--coral);">${fmtMoney(pending)}</strong></span>`:''}</div></div>${items.length?items.map(r=>{const type=transactionType(r),exit=type==='Saída',category=r.category||(exit?'Outros':'Venda');return `<div class="receipt-row"><span>${fmtDate(r.date)}</span><div class="receipt-main"><strong><span class="tag ${exit?'cancelado':'pago'}">${type}</span> ${escapeHtml(r.client||(exit?'Despesa avulsa':'Venda avulsa'))}</strong><small>${escapeHtml(category)} · ${escapeHtml(r.description||r.orderId||r.id)}${r.deliveryDate?' · entrega '+fmtDate(r.deliveryDate):''}</small></div><span class="mobile-hide">${escapeHtml(r.channel||'—')}<br><small style="color:var(--muted);">${escapeHtml(r.payment||'—')}</small></span><span class="tag ${isConfirmed(r)?'pago':r.status==='Pendente'?'pendente':'producao'} mobile-hide">${escapeHtml(r.status)}</span><div><div class="receipt-value" style="color:${exit?'var(--red)':'var(--green)'};">${exit?'−':'+'} ${fmtMoney(exit?r.value:receiptNet(r))}</div>${!exit?`<div class="receipt-net">bruto ${fmtMoney(r.value)}${Number(r.fee)>0?' · taxa '+fmtMoney(r.fee):''}${r.cost!==null&&r.cost!==undefined?' · lucro '+fmtMoney(receiptNet(r)-Number(r.cost||0)):''}</div>`:''}</div><div class="actions">${r.status==='Pendente'?`<button data-confirm-rec="${r.id}">Confirmar</button>`:''}${canIssueSalesReceipt(r)?`<button type="button" data-sales-receipt="${escapeHtml(r.id)}">Emitir recibo</button>`:'' }<button data-edit-rec="${r.id}">Editar</button><button data-del-rec="${r.id}">Remover</button></div></div>`;}).join(''):'<div class="empty">Nenhum lançamento neste mês.</div>'}</div>`;}).join('');
     document.querySelectorAll('[data-confirm-rec]').forEach(b=>b.addEventListener('click',async()=>{try{const current=await getJSON('empresa_recebimentos',RECEBIMENTOS),next=current.map(r=>r.id===b.dataset.confirmRec?{...r,status:transactionType(r)==='Saída'?'Pago':'Recebido',updatedAt:new Date().toISOString()}:r),changed=next.find(r=>r.id===b.dataset.confirmRec);await setJSON('empresa_recebimentos',next);RECEBIMENTOS=next;if(changed&&transactionType(changed)==='Entrada')await updateOrderPaidStatus(changed.orderId);renderRecebimentos();}catch(e){alert(e.message);}}));
+    document.querySelectorAll('[data-sales-receipt]').forEach(b=>b.addEventListener('click',()=>issueSalesReceipt(RECEBIMENTOS.find(r=>r.id===b.dataset.salesReceipt))));
     document.querySelectorAll('[data-edit-rec]').forEach(b=>b.addEventListener('click',()=>editReceipt(b.dataset.editRec)));
     document.querySelectorAll('[data-del-rec]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Remover este lançamento financeiro?'))return;try{const current=await getJSON('empresa_recebimentos',RECEBIMENTOS),removed=current.find(r=>r.id===b.dataset.delRec),next=current.filter(r=>r.id!==b.dataset.delRec);await setJSON('empresa_recebimentos',next);RECEBIMENTOS=next;if(EDITING_RECEIPT_ID===b.dataset.delRec)resetReceiptForm();if(removed?.orderId)await updateOrderPaidStatus(removed.orderId);renderRecebimentos();}catch(e){alert(e.message);}}));
   }
