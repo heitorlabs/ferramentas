@@ -784,6 +784,27 @@
 
       <!-- ============ ORÇAMENTOS ============ -->
       <div class="view" data-view="orcamentos" style="display:none;">
+        <details class="panel" id="standalone-receipt-panel">
+          <summary class="btn secondary" style="display:inline-flex;cursor:pointer;">Emitir recibo avulso</summary>
+          <p class="hint">Gere um PDF de pagamento sem criar orçamento, pedido de produção ou lançamento financeiro.</p>
+          <form id="standalone-receipt-form">
+            <div class="row">
+              <div class="field"><label for="standalone-receipt-name">Nome do cliente</label><input id="standalone-receipt-name" required maxlength="100" autocomplete="off" placeholder="Nome ou razão social"></div>
+              <div class="field"><label for="standalone-receipt-amount">Valor recebido (R$)</label><input id="standalone-receipt-amount" required inputmode="decimal" maxlength="16" placeholder="Ex.: 150,00"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="standalone-receipt-method">Forma de pagamento</label><select id="standalone-receipt-method" required><option value="">Selecione</option><option>PIX</option><option>Débito</option><option>Cartão de crédito</option><option>Dinheiro</option><option>Outra</option></select></div>
+              <div class="field"><label for="standalone-receipt-date">Data do recebimento</label><input id="standalone-receipt-date" type="date" required></div>
+            </div>
+            <div class="row" id="standalone-receipt-other-row" style="display:none;" hidden><div class="field"><label for="standalone-receipt-other">Qual forma de pagamento?</label><input id="standalone-receipt-other" maxlength="60" disabled></div></div>
+            <div class="row">
+              <div class="field"><label for="standalone-receipt-description">Produto ou descrição da venda (opcional)</label><input id="standalone-receipt-description" maxlength="140" placeholder="Ex.: duas vasilhas personalizadas"></div>
+            </div>
+            <button class="btn" type="submit">Baixar recibo em PDF</button>
+            <p id="standalone-receipt-message" class="hint" role="status"></p>
+          </form>
+        </details>
+
         <div class="panel quote-hero">
           <div class="quote-hero-inner"><div><div class="quote-eyebrow">Proposta comercial personalizada</div><h2>Novo orçamento</h2><p class="hint">Crie uma proposta clara, completa e pronta para enviar ao cliente em PDF.</p></div><img class="quote-logo" id="quote-logo-preview" alt="Logo HL 3D Solutions"></div>
         </div>
@@ -3339,6 +3360,40 @@
   const safeClient=String(orc.clientName||'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,60);
   doc.save('Recibo_'+String(code).replace(/[^a-zA-Z0-9_-]+/g,'_')+'_'+safeClient+'.pdf');
 }
+  function parseStandaloneReceiptAmount(value){
+    const raw=value.trim();
+    if(!/^(?:\d+(?:[,.]\d{1,2})?|\d{1,3}(?:\.\d{3})+,\d{1,2})$/.test(raw))return NaN;
+    const amount=Number(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw);
+    return Number.isFinite(amount)&&amount>0&&Number.isSafeInteger(Math.round(amount*100))?amount:NaN;
+  }
+  const standaloneReceiptById=part=>document.getElementById('standalone-receipt-'+part);
+  const standaloneReceiptPanel=standaloneReceiptById('panel'),standaloneReceiptForm=standaloneReceiptById('form');
+  const standaloneReceiptMethod=standaloneReceiptById('method'),standaloneReceiptOther=standaloneReceiptById('other');
+  standaloneReceiptPanel.addEventListener('toggle',()=>{
+    const date=standaloneReceiptById('date');
+    if(standaloneReceiptPanel.open&&!date.value)date.value=todayISO();
+  });
+  standaloneReceiptMethod.addEventListener('change',()=>{
+    const isOther=standaloneReceiptMethod.value==='Outra';
+    const row=standaloneReceiptById('other-row');row.hidden=!isOther;row.style.display=isOther?'':'none';
+    standaloneReceiptOther.disabled=!isOther;standaloneReceiptOther.required=isOther;
+  });
+  standaloneReceiptForm.addEventListener('input',()=>{standaloneReceiptById('message').textContent='';});
+  standaloneReceiptForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const name=standaloneReceiptById('name').value.trim(),amount=parseStandaloneReceiptAmount(standaloneReceiptById('amount').value);
+    const method=standaloneReceiptMethod.value==='Outra'?standaloneReceiptOther.value.trim():standaloneReceiptMethod.value;
+    const date=standaloneReceiptById('date').value,description=standaloneReceiptById('description').value.trim();
+    const message=standaloneReceiptById('message');
+    if(!name||!Number.isFinite(amount)||!method||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))){
+      message.textContent='Confira o nome, o valor recebido, a data e a forma de pagamento.';return;
+    }
+    try{
+      const id='AV-'+date.replace(/-/g,'')+'-'+Date.now().toString(36).toUpperCase()+'-'+crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4,'0').toUpperCase();
+      gerarPdfReciboVenda({clientName:name,items:[{desc:description||'Venda de produtos',qty:'—',unit:' '}]},{id,amount,method,date});
+      message.textContent='PDF gerado. Nenhum lançamento foi criado.';
+    }catch(error){message.textContent='Não foi possível gerar o PDF: '+(error.message||'erro desconhecido');}
+  });
   function canIssueSalesReceipt(r){
     return transactionType(r)==='Entrada'&&isConfirmed(r)&&(r.category||'Venda')==='Venda'&&Number.isFinite(Number(r.value))&&Number(r.value)>0;
   }
